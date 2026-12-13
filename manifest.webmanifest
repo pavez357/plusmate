@@ -1,6 +1,6 @@
 {
-  "name": "X-Mate",
-  "short_name": "X-Mate",
+  "name": "+MATE — PIENSA + JUEGA + MEJORA",
+  "short_name": "+MATE",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#080a16",
