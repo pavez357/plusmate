@@ -186,7 +186,7 @@ async function signUpWithEmail(){
  if(password.length<8){setAuthMessage('La contraseña debe tener al menos 8 caracteres.',true);return}
  $('signUpBtn').disabled=true;setAuthMessage('Creando tu cuenta…');
  try{
-  const {data:result,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:'https://pavez357.github.io/X-Mate/'}});
+  const {data:result,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:'https://pavez357.github.io/plusmate/'}});
   if(error)throw error;
   if(result.session){renderAuthState(result.user);setAuthMessage('¡Cuenta creada! Ya has iniciado sesión.')}
   else{setAuthMessage('¡Registro iniciado! Revisa tu correo y pulsa el enlace de confirmación antes de iniciar sesión.')}
