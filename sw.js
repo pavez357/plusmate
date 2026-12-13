@@ -1,4 +1,4 @@
-const CACHE='plusmate-final-branding-v58';
+const CACHE='plusmate-final-branding-v59';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
