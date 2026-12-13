@@ -1,4 +1,4 @@
-const CACHE='plusmate-build-watermark-v66';
+const CACHE='plusmate-build-watermark-v67';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
