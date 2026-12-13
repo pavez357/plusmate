@@ -1,4 +1,4 @@
-const CACHE='plusmate-chess-settings-icon-v54';
+const CACHE='plusmate-supabase-auth-v55';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
