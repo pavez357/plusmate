@@ -1,4 +1,4 @@
-const CACHE='plusmate-account-delete-v64';
+const CACHE='plusmate-build-watermark-v65';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
