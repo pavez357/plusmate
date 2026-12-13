@@ -151,7 +151,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
    <div><label class="muted">Correo electrónico</label><div class="settings-value">Se configurará al registrarte</div></div>
    <div><label class="muted">Verificación del correo</label><div class="settings-value">Verificación pendiente de activar</div></div>
    <div><label class="muted">Contraseña</label><div class="settings-value">Acceso seguro próximamente</div></div>
-   <div style="grid-column:1/-1"><label class="muted" for="deleteAccountBtn">Eliminar cuenta</label><p class="muted" style="font-size:12px;line-height:1.6">Elimina definitivamente tu usuario de +MATE. Esta acción no se puede deshacer.</p><button class="soft" id="deleteAccountBtn" type="button" onclick="deleteAccount()" hidden style="border-color:#a94360;color:#ff9bad">Eliminar mi cuenta</button><div class="settings-value" id="deleteAccountStatus">Inicia sesión para gestionar tu cuenta.</div></div>
+   <div style="grid-column:1/-1"><label class="muted" for="deleteAccountBtn">Eliminar cuenta</label><p class="muted" style="font-size:12px;line-height:1.6">Elimina definitivamente tu usuario de +MATE. Esta acción no se puede deshacer.</p><button class="soft" id="deleteAccountBtn" type="button" onclick="deleteAccount()" disabled style="border-color:#a94360;color:#ff9bad;opacity:.65">Eliminar mi cuenta</button><div class="settings-value" id="deleteAccountStatus">Inicia sesión para gestionar tu cuenta.</div></div>
   </div></div>
   <div class="panel"><h3>PRÓXIMAS PREFERENCIAS</h3><p class="muted" style="line-height:1.7;margin-bottom:0">Tema visual · Sonidos · Notificaciones · Idioma · Privacidad del perfil.</p></div>
  </section>
@@ -173,10 +173,10 @@ function renderAuthState(user){
  if(!status)return;
  if(user){
   status.textContent='Sesión iniciada: '+user.email+(user.email_confirmed_at?' · Correo verificado':' · Pendiente de verificar el correo');
-  if(out)out.hidden=false;if(up)up.hidden=true;if(inBtn)inBtn.hidden=true;if(del)del.hidden=false;if(delStatus)delStatus.textContent='Cuenta activa: puedes solicitar su eliminación definitiva.';
+  if(out)out.hidden=false;if(up)up.hidden=true;if(inBtn)inBtn.hidden=true;if(del){del.hidden=false;del.disabled=false;del.style.opacity='1'}if(delStatus)delStatus.textContent='Cuenta activa: puedes solicitar su eliminación definitiva.';
  }else{
   status.textContent='No has iniciado sesión. Puedes crear una cuenta o entrar con la que ya tengas.';
-  if(out)out.hidden=true;if(up)up.hidden=false;if(inBtn)inBtn.hidden=false;if(del)del.hidden=true;if(delStatus)delStatus.textContent='Inicia sesión para gestionar tu cuenta.';
+  if(out)out.hidden=true;if(up)up.hidden=false;if(inBtn)inBtn.hidden=false;if(del){del.hidden=false;del.disabled=true;del.style.opacity='.65'}if(delStatus)delStatus.textContent='Inicia sesión para activar la eliminación de tu cuenta.';
  }
 }
 async function signUpWithEmail(){
