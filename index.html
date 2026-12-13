@@ -208,20 +208,32 @@ async function signInWithEmail(){
 async function deleteAccount(){
  if(!supabaseClient){setAuthMessage('No hay conexión con el servicio de cuentas.',true);return}
  if(!currentAuthUser){setAuthMessage('Inicia sesión antes de eliminar tu cuenta.',true);return}
- const confirmation=prompt('Esta acción eliminará definitivamente tu cuenta de +MATE. Para confirmar, escribe ELIMINAR:');
- if(confirmation!=='ELIMINAR'){setAuthMessage('Eliminación cancelada.');return}
+ if(!confirm('¿Eliminar definitivamente tu cuenta de +MATE? Esta acción no se puede deshacer.')){setAuthMessage('Eliminación cancelada.');return}
  const button=$('deleteAccountBtn');if(button)button.disabled=true;
- setAuthMessage('Eliminando tu cuenta de forma segura…');
+ setAuthMessage('Comprobando tu sesión…');
  try{
-  const {data,error}=await supabaseClient.functions.invoke('delete-account',{method:'POST',body:{}});
-  if(error)throw error;
-  if(data?.error)throw new Error(data.error);
-  await supabaseClient.auth.signOut();
+  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  const session=sessionData?.session;
+  if(!session?.access_token)throw new Error('No encontramos una sesión activa. Cierra sesión y vuelve a entrar.');
+  setAuthMessage('Solicitando la eliminación segura de tu cuenta…');
+  const {data,error}=await supabaseClient.functions.invoke('delete-account',{
+   method:'POST',body:{},headers:{Authorization:'Bearer '+session.access_token}
+  });
+  if(error){
+   let detail=error.message||'Error al llamar al servicio.';
+   try{const response=error.context;if(response&&typeof response.json==='function'){const body=await response.json();if(body?.error)detail=body.error}}catch(_){}
+   throw new Error(detail);
+  }
+  if(data?.success!==true)throw new Error(data?.error||'El servidor no confirmó la eliminación. Tu sesión se mantiene activa.');
+  setAuthMessage('Cuenta eliminada. Cerrando la sesión local…');
+  const {error:signOutError}=await supabaseClient.auth.signOut({scope:'local'});
+  if(signOutError)throw new Error('La cuenta se eliminó, pero no se pudo cerrar la sesión local: '+signOutError.message);
   renderAuthState(null);
   setAuthMessage('Tu cuenta se ha eliminado correctamente.');
  }catch(error){
   setAuthMessage(error.message||'No se ha podido eliminar la cuenta. Inténtalo de nuevo.',true);
- }finally{if(button)button.disabled=false}
+ }finally{if(button)button.disabled=!currentAuthUser}
 }
 async function signOutAccount(){
  if(!supabaseClient)return;
