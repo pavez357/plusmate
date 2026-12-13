@@ -24,7 +24,7 @@ Deno.serve(async (req: Request) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const serviceRoleKey = Deno.env.get("PLUSMATE_SERVICE_ROLE_KEY");
     if (!serviceRoleKey) throw new Error("El servicio de eliminación no está configurado.");
 
     const userClient = createClient(supabaseUrl, anonKey);
