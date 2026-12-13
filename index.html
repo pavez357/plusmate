@@ -343,12 +343,12 @@ function loadStockfish(){
     };
     stockfishWorker.onmessage=e=>{
      const line=String(e.data||'').trim();
-     if(line.startsWith('X-MATE-ENGINE-ERROR:')){
+     if(line.startsWith('+MATE-ENGINE-ERROR:')){
       if(!useAsm&&!fallbackTried){
        fallbackTried=true;
        $('feedback').textContent='Probando el motor en modo compatible…';
        startWorker(true);
-      }else fail(line.replace('X-MATE-ENGINE-ERROR:','Error del motor: '));
+      }else fail(line.replace('+MATE-ENGINE-ERROR:','Error del motor: '));
       return;
      }
      if(line==='uciok'&&!initialized){initialized=true;stockfishWorker.postMessage('isready');return}
