@@ -9,7 +9,7 @@ self.addEventListener('error',event=>{
   // importScripts can dispatch a global error even when its NetworkError is caught.
   // Do not report that intermediate failure: let the fallback loop continue.
   if(loadingEngine){event.preventDefault();return;}
-  try{self.postMessage('X-MATE-ENGINE-ERROR:'+((event.message||'Error interno del motor')+' '+(event.filename||'')+' '+(event.lineno||'')))}catch(_){}
+  try{self.postMessage('+MATE-ENGINE-ERROR:'+((event.message||'Error interno del motor')+' '+(event.filename||'')+' '+(event.lineno||'')))}catch(_){}
 });
 if(self.location.search.includes('asm=1')){
   let loaded=false,lastError='';
@@ -25,7 +25,7 @@ if(self.location.search.includes('asm=1')){
   }
   if(!loaded){
     loadingEngine=false;
-    self.postMessage('X-MATE-ENGINE-ERROR:No se pudo descargar Stockfish ASM-JS desde ninguno de los tres servidores. Último error: '+lastError);
+    self.postMessage('+MATE-ENGINE-ERROR:No se pudo descargar Stockfish ASM-JS desde ninguno de los tres servidores. Último error: '+lastError);
   }
 }else{
   const base=CDN_BASES[1];
@@ -35,6 +35,6 @@ if(self.location.search.includes('asm=1')){
     loadingEngine=false;
   }catch(error){
     loadingEngine=false;
-    self.postMessage('X-MATE-ENGINE-ERROR:No se pudo cargar Stockfish WASM: '+((error&&error.message)||String(error)));
+    self.postMessage('+MATE-ENGINE-ERROR:No se pudo cargar Stockfish WASM: '+((error&&error.message)||String(error)));
   }
 }
