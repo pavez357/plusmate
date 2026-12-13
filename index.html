@@ -151,7 +151,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
    <div><label class="muted">Correo electrónico</label><div class="settings-value">Se configurará al registrarte</div></div>
    <div><label class="muted">Verificación del correo</label><div class="settings-value">Verificación pendiente de activar</div></div>
    <div><label class="muted">Contraseña</label><div class="settings-value">Acceso seguro próximamente</div></div>
-   <div><label class="muted">Eliminar cuenta</label><div class="settings-value">Disponible cuando exista una cuenta</div></div>
+   <div style="grid-column:1/-1"><label class="muted" for="deleteAccountBtn">Eliminar cuenta</label><p class="muted" style="font-size:12px;line-height:1.6">Elimina definitivamente tu usuario de +MATE. Esta acción no se puede deshacer.</p><button class="soft" id="deleteAccountBtn" type="button" onclick="deleteAccount()" hidden style="border-color:#a94360;color:#ff9bad">Eliminar mi cuenta</button><div class="settings-value" id="deleteAccountStatus">Inicia sesión para gestionar tu cuenta.</div></div>
   </div></div>
   <div class="panel"><h3>PRÓXIMAS PREFERENCIAS</h3><p class="muted" style="line-height:1.7;margin-bottom:0">Tema visual · Sonidos · Notificaciones · Idioma · Privacidad del perfil.</p></div>
  </section>
@@ -169,14 +169,14 @@ function setAuthMessage(message,isError=false){
 }
 function renderAuthState(user){
  currentAuthUser=user||null;
- const status=$('authStatus'),out=$('signOutBtn'),up=$('signUpBtn'),inBtn=$('signInBtn');
+ const status=$('authStatus'),out=$('signOutBtn'),up=$('signUpBtn'),inBtn=$('signInBtn'),del=$('deleteAccountBtn'),delStatus=$('deleteAccountStatus');
  if(!status)return;
  if(user){
   status.textContent='Sesión iniciada: '+user.email+(user.email_confirmed_at?' · Correo verificado':' · Pendiente de verificar el correo');
-  if(out)out.hidden=false;if(up)up.hidden=true;if(inBtn)inBtn.hidden=true;
+  if(out)out.hidden=false;if(up)up.hidden=true;if(inBtn)inBtn.hidden=true;if(del)del.hidden=false;if(delStatus)delStatus.textContent='Cuenta activa: puedes solicitar su eliminación definitiva.';
  }else{
   status.textContent='No has iniciado sesión. Puedes crear una cuenta o entrar con la que ya tengas.';
-  if(out)out.hidden=true;if(up)up.hidden=false;if(inBtn)inBtn.hidden=false;
+  if(out)out.hidden=true;if(up)up.hidden=false;if(inBtn)inBtn.hidden=false;if(del)del.hidden=true;if(delStatus)delStatus.textContent='Inicia sesión para gestionar tu cuenta.';
  }
 }
 async function signUpWithEmail(){
@@ -204,6 +204,24 @@ async function signInWithEmail(){
   renderAuthState(result.user);setAuthMessage('Sesión iniciada correctamente.');
  }catch(error){setAuthMessage(error.message||'No se ha podido iniciar sesión.',true)}
  finally{$('signInBtn').disabled=false}
+}
+async function deleteAccount(){
+ if(!supabaseClient){setAuthMessage('No hay conexión con el servicio de cuentas.',true);return}
+ if(!currentAuthUser){setAuthMessage('Inicia sesión antes de eliminar tu cuenta.',true);return}
+ const confirmation=prompt('Esta acción eliminará definitivamente tu cuenta de +MATE. Para confirmar, escribe ELIMINAR:');
+ if(confirmation!=='ELIMINAR'){setAuthMessage('Eliminación cancelada.');return}
+ const button=$('deleteAccountBtn');if(button)button.disabled=true;
+ setAuthMessage('Eliminando tu cuenta de forma segura…');
+ try{
+  const {data,error}=await supabaseClient.functions.invoke('delete-account',{method:'POST',body:{}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  await supabaseClient.auth.signOut();
+  renderAuthState(null);
+  setAuthMessage('Tu cuenta se ha eliminado correctamente.');
+ }catch(error){
+  setAuthMessage(error.message||'No se ha podido eliminar la cuenta. Inténtalo de nuevo.',true);
+ }finally{if(button)button.disabled=false}
 }
 async function signOutAccount(){
  if(!supabaseClient)return;
