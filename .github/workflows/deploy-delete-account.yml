@@ -26,5 +26,5 @@ jobs:
             exit 1
           fi
           supabase login --token "$SUPABASE_ACCESS_TOKEN"
-          supabase secrets set SUPABASE_SERVICE_ROLE_KEY="$SUPABASE_SERVICE_ROLE_KEY" --project-ref omhtpjnojfkejycidkab
+          supabase secrets set PLUSMATE_SERVICE_ROLE_KEY="$SUPABASE_SERVICE_ROLE_KEY" --project-ref omhtpjnojfkejycidkab
           supabase functions deploy delete-account --project-ref omhtpjnojfkejycidkab
