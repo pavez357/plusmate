@@ -1,4 +1,4 @@
-const CACHE='plusmate-supabase-auth-v55';
+const CACHE='plusmate-email-confirm-redirect-v56';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
