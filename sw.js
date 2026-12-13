@@ -1,4 +1,4 @@
-const CACHE='plusmate-learning-weekly-v52';
+const CACHE='plusmate-daily-puzzle-v53';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
