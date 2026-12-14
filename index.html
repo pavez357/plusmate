@@ -680,10 +680,10 @@ async function loadCommunityMessages(){
  if(!activeCommunityContact||!supabaseClient)return;
  const friendshipId=activeCommunityContact.friendship_id;
  try{
-  const {data,error}=await supabaseClient.from('player_messages').select('id,sender_id,body,created_at').eq('friendship_id',friendshipId).order('created_at',{ascending:true}).limit(100);
+  const {data,error}=await supabaseClient.from('player_messages').select('id,sender_id,body,created_at').eq('friendship_id',friendshipId).order('created_at',{ascending:false}).limit(100);
   if(error)throw error;
   if(!activeCommunityContact||activeCommunityContact.friendship_id!==friendshipId)return;
-  activeCommunityMessages=data||[];
+  activeCommunityMessages=(data||[]).reverse();
   renderCommunityMessages();
  }catch(error){const main=$('communityChatMain');if(main)main.insertAdjacentHTML('beforeend','<p class="muted">No se han podido cargar los mensajes: '+communityEscape(error.message||error)+'</p>')}
 }
