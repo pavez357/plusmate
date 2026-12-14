@@ -152,7 +152,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
    </div>
    <div class="section-head"><h3>ELIGE TU AVATAR</h3><span class="muted">Piezas de +MATE</span></div>
    <div class="avatar-gallery" id="avatarGallery"></div>
-   <div class="controls"><label class="soft" for="profilePhotoInput" style="display:inline-flex;align-items:center;cursor:pointer">↑ Subir foto propia</label><input id="profilePhotoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="uploadProfilePhoto(event)"><button class="soft" type="button" onclick="useChessAvatar()">Usar avatar de ajedrez</button></div>
+   <div class="controls"><label class="soft" for="profilePhotoInput" style="display:inline-flex;align-items:center;cursor:pointer">↑ Explorar archivos</label><input id="profilePhotoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="uploadProfilePhoto(event)"><label class="soft" for="profileCameraInput" style="display:inline-flex;align-items:center;cursor:pointer">▣ Hacer foto con cámara</label><input id="profileCameraInput" type="file" accept="image/*" capture="environment" hidden onchange="uploadProfilePhoto(event)"><button class="soft" type="button" onclick="useChessAvatar()">Usar avatar de ajedrez</button></div>
    <p class="muted" style="line-height:1.6">Foto JPG, PNG o WebP; máximo 3 MB. Puedes cambiarla cuando quieras.</p>
    <div class="controls"><button class="primary" id="saveProfileBtn" type="button" onclick="savePlayerProfile()">Guardar perfil</button></div>
    <p class="muted" id="profileFeedback" role="status" aria-live="polite"></p>
