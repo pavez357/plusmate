@@ -37,6 +37,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
 
 .promotion-modal{display:none;position:fixed;inset:0;z-index:30;background:#050714df;backdrop-filter:blur(7px);align-items:center;justify-content:center;padding:18px}
 .promotion-modal.open{display:flex}
+.camera-modal{display:none;position:fixed;inset:0;z-index:40;background:#050714ed;backdrop-filter:blur(7px);align-items:center;justify-content:center;padding:18px}.camera-modal.open{display:flex}.camera-card{width:min(100%,520px);background:linear-gradient(145deg,#191b38,#10172a);border:1px solid #7050a9;border-radius:20px;padding:18px;box-shadow:0 20px 70px #000b;text-align:center}.camera-card video{display:block;width:100%;max-height:58vh;object-fit:cover;background:#050714;border-radius:13px;margin:12px 0}.camera-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
 .promotion-card{width:min(100%,440px);background:linear-gradient(145deg,#191b38,#10172a);border:1px solid #7050a9;border-radius:20px;padding:24px;box-shadow:0 20px 70px #000b;text-align:center}
 .promotion-card h2{font:800 19px Orbitron;margin:9px 0}
 .promotion-card p{color:var(--muted);font-size:12px;margin:0 0 18px}
@@ -152,7 +153,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
    </div>
    <div class="section-head"><h3>ELIGE TU AVATAR</h3><span class="muted">Piezas de +MATE</span></div>
    <div class="avatar-gallery" id="avatarGallery"></div>
-   <div class="controls"><label class="soft" for="profilePhotoInput" style="display:inline-flex;align-items:center;cursor:pointer">↑ Explorar archivos</label><input id="profilePhotoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="uploadProfilePhoto(event)"><label class="soft" for="profileCameraInput" style="display:inline-flex;align-items:center;cursor:pointer">▣ Hacer foto con cámara</label><input id="profileCameraInput" type="file" accept="image/*" capture="environment" hidden onchange="uploadProfilePhoto(event)"><button class="soft" type="button" onclick="useChessAvatar()">Usar avatar de ajedrez</button></div>
+   <div class="controls"><label class="soft" for="profilePhotoInput" style="display:inline-flex;align-items:center;cursor:pointer">↑ Explorar archivos</label><input id="profilePhotoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="uploadProfilePhoto(event)"><button class="soft" type="button" onclick="openProfileCamera()">▣ Hacer foto con cámara</button><button class="soft" type="button" onclick="useChessAvatar()">Usar avatar de ajedrez</button></div>
    <p class="muted" style="line-height:1.6">Foto JPG, PNG o WebP; máximo 3 MB. Puedes cambiarla cuando quieras.</p>
    <div class="controls"><button class="primary" id="saveProfileBtn" type="button" onclick="savePlayerProfile()">Guardar perfil</button></div>
    <p class="muted" id="profileFeedback" role="status" aria-live="polite"></p>
@@ -165,7 +166,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
   </div></div>
   <div class="panel"><h3>PRÓXIMAS PREFERENCIAS</h3><p class="muted" style="line-height:1.7;margin-bottom:0">Tema visual · Sonidos · Notificaciones · Idioma · Privacidad del perfil.</p></div>
  </section>
-</main></div><div class="promotion-modal" id="promotionModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="promotionTitle"><div class="promotion-card"><div class="eyebrow">CORONACIÓN</div><h2 id="promotionTitle">¿En qué pieza quieres coronar?</h2><p id="promotionSubtitle">Elige tu pieza</p><div class="promotion-options"><button type="button" data-promotion="q" onclick="choosePromotion('q')" aria-label="Coronar en dama"><span class="promotion-piece">♕</span><b>Dama</b></button><button type="button" data-promotion="r" onclick="choosePromotion('r')" aria-label="Coronar en torre"><span class="promotion-piece">♖</span><b>Torre</b></button><button type="button" data-promotion="b" onclick="choosePromotion('b')" aria-label="Coronar en alfil"><span class="promotion-piece">♗</span><b>Alfil</b></button><button type="button" data-promotion="n" onclick="choosePromotion('n')" aria-label="Coronar en caballo"><span class="promotion-piece">♘</span><b>Caballo</b></button></div></div></div><div class="toast" id="toast"></div>
+</main></div><div class="camera-modal" id="profileCameraModal" role="dialog" aria-modal="true" aria-labelledby="cameraTitle"><div class="camera-card"><div class="eyebrow">PERSONALIZA TU PERFIL</div><h2 id="cameraTitle">Haz tu fotografía</h2><video id="profileCameraVideo" autoplay playsinline muted></video><p class="muted" id="cameraFeedback">Activa la cámara para hacer tu foto.</p><div class="camera-actions"><button class="primary" type="button" onclick="captureProfilePhoto()">Hacer foto</button><button class="soft" type="button" onclick="closeProfileCamera()">Cancelar</button></div></div></div><div class="promotion-modal" id="promotionModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="promotionTitle"><div class="promotion-card"><div class="eyebrow">CORONACIÓN</div><h2 id="promotionTitle">¿En qué pieza quieres coronar?</h2><p id="promotionSubtitle">Elige tu pieza</p><div class="promotion-options"><button type="button" data-promotion="q" onclick="choosePromotion('q')" aria-label="Coronar en dama"><span class="promotion-piece">♕</span><b>Dama</b></button><button type="button" data-promotion="r" onclick="choosePromotion('r')" aria-label="Coronar en torre"><span class="promotion-piece">♖</span><b>Torre</b></button><button type="button" data-promotion="b" onclick="choosePromotion('b')" aria-label="Coronar en alfil"><span class="promotion-piece">♗</span><b>Alfil</b></button><button type="button" data-promotion="n" onclick="choosePromotion('n')" aria-label="Coronar en caballo"><span class="promotion-piece">♘</span><b>Caballo</b></button></div></div></div><div class="toast" id="toast"></div>
 <script src="./chess.js?v=59"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -228,11 +229,42 @@ async function loadPlayerProfile(user){
   profileMessage('Perfil cargado correctamente.');
  }catch(error){profileMessage('No se pudo cargar el perfil: '+(error.message||error),true)}
 }
-async function uploadProfilePhoto(event){
- const file=event.target.files?.[0];if(!file)return;
- if(!currentAuthUser||!supabaseClient){profileMessage('Inicia sesión para subir una fotografía.',true);event.target.value='';return}
- if(!['image/jpeg','image/png','image/webp'].includes(file.type)){profileMessage('Usa una imagen JPG, PNG o WebP.',true);event.target.value='';return}
- if(file.size>3*1024*1024){profileMessage('La fotografía no puede superar los 3 MB.',true);event.target.value='';return}
+let profileCameraStream=null;
+async function openProfileCamera(){
+ if(!currentAuthUser||!supabaseClient){profileMessage('Inicia sesión para hacer una fotografía.',true);return}
+ const modal=$('profileCameraModal'),video=$('profileCameraVideo'),feedback=$('cameraFeedback');
+ if(!navigator.mediaDevices?.getUserMedia){profileMessage('Este navegador no permite abrir la cámara directamente. Usa Explorar archivos.',true);return}
+ try{
+  feedback.textContent='Solicitando permiso para usar la cámara…';
+  modal.classList.add('open');
+  profileCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}}});
+  video.srcObject=profileCameraStream;
+  await video.play();
+  feedback.textContent='Encuadra tu foto y pulsa «Hacer foto».';
+ }catch(error){
+  closeProfileCamera();
+  profileMessage(error.name==='NotAllowedError'?'No se concedió permiso para usar la cámara. Actívalo en los permisos del navegador.':error.name==='NotFoundError'?'No se encontró una cámara disponible.':'No se pudo abrir la cámara: '+(error.message||error),true);
+ }
+}
+function closeProfileCamera(){
+ if(profileCameraStream){profileCameraStream.getTracks().forEach(track=>track.stop());profileCameraStream=null}
+ const video=$('profileCameraVideo');if(video)video.srcObject=null;
+ const modal=$('profileCameraModal');if(modal)modal.classList.remove('open');
+}
+async function captureProfilePhoto(){
+ const video=$('profileCameraVideo');if(!video||!video.videoWidth){profileMessage('La cámara todavía no está preparada.',true);return}
+ const canvas=document.createElement('canvas'),size=Math.min(video.videoWidth,video.videoHeight),sx=(video.videoWidth-size)/2,sy=(video.videoHeight-size)/2;
+ canvas.width=size;canvas.height=size;canvas.getContext('2d').drawImage(video,sx,sy,size,size,0,0,size,size);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.88));
+ if(!blob){profileMessage('No se pudo capturar la fotografía.',true);return}
+ closeProfileCamera();
+ await uploadProfilePhotoFile(new File([blob],'avatar.jpg',{type:'image/jpeg'}));
+}
+async function uploadProfilePhoto(event){const file=event.target.files?.[0];if(file)await uploadProfilePhotoFile(file);event.target.value=''}
+async function uploadProfilePhotoFile(file){
+ if(!currentAuthUser||!supabaseClient){profileMessage('Inicia sesión para subir una fotografía.',true);return}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){profileMessage('Usa una imagen JPG, PNG o WebP.',true);return}
+ if(file.size>3*1024*1024){profileMessage('La fotografía no puede superar los 3 MB.',true);return}
  const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
  const path=currentAuthUser.id+'/avatar.'+ext;
  profileMessage('Subiendo fotografía…');
@@ -244,7 +276,6 @@ async function uploadProfilePhoto(event){
   playerProfile.photo_path=path;profilePhotoUrl=data.signedUrl;
   renderAvatarGallery();renderProfileAvatar();profileMessage('Foto subida. Pulsa «Guardar perfil» para asociarla a tu cuenta.');
  }catch(error){profileMessage('No se pudo subir la foto: '+(error.message||error),true)}
- event.target.value='';
 }
 async function savePlayerProfile(){
  if(!supabaseClient||!currentAuthUser){profileMessage('Inicia sesión para guardar tu perfil.',true);return}
