@@ -58,10 +58,17 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
 .build-watermark{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden;pointer-events:none;user-select:none;white-space:nowrap;font:900 clamp(80px,21vw,300px)/1 Orbitron,sans-serif;letter-spacing:.04em;color:#d0b6ff;opacity:.22;text-shadow:0 0 24px #9b5cff,0 0 55px #9b5cff;transform:rotate(-18deg)}
 .app{position:relative;z-index:1}
 @media(max-width:620px){.build-watermark{font-size:clamp(70px,23vw,170px);opacity:.19}}
+
+/* Comunidad +MATE */
+.community-hero{margin-bottom:15px}.community-hero-piece{font:100px/1 "DejaVu Sans",serif;color:#d4bdff;text-shadow:0 0 25px #9b5cff,0 0 50px #25d9f2;opacity:.85}
+.community-tabs{display:flex;gap:8px;margin:0 0 14px}.community-tab{border:1px solid #34395e;background:#15182e;color:#aeb4d1;border-radius:11px;padding:11px 17px;font-weight:800}.community-tab.active{background:linear-gradient(100deg,#7543bb,#255a78);border-color:#9b76e8;color:#fff;box-shadow:0 0 18px #9b5cff30}
+.community-search{display:flex;gap:9px}.community-search input,.community-compose textarea{min-width:0;width:100%;border:1px solid #34395e;border-radius:10px;background:#0d1022;color:#fff;padding:12px;font:inherit}.community-contact-list{display:grid;gap:9px}.community-contact{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border:1px solid #2d3155;border-radius:12px;background:#15182e}.community-contact-avatar{width:39px;height:39px;flex:0 0 39px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#38235f,#18354a);font:25px/1 "DejaVu Sans",serif;color:#d8c6ff;box-shadow:inset 0 0 0 1px #8f68ce66}.community-contact-info{flex:1;min-width:0}.community-contact-info b{display:block;font-size:12px;overflow-wrap:anywhere}.community-contact-info small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.community-contact-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.community-contact-actions button{padding:7px 9px;font-size:10px}.community-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.community-chat-layout{display:grid;grid-template-columns:minmax(210px,.7fr) minmax(0,1.3fr);gap:14px;align-items:stretch}.community-chat-sidebar{min-height:390px}.community-chat-main{min-height:390px;display:flex;flex-direction:column;gap:10px}.community-chat-main h3{margin:0}.community-chat-header{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}.community-chat-header>div:nth-child(2){flex:1}.community-chat-header b{font-size:13px}.community-chat-header small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.community-message-list{display:flex;flex-direction:column;gap:8px;flex:1;min-height:210px;max-height:430px;overflow:auto;padding:5px 2px}.community-message{max-width:85%;align-self:flex-start;padding:10px 12px;border:1px solid #34395e;border-radius:13px 13px 13px 4px;background:#1a1e39;color:#edf0ff;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.community-message.mine{align-self:flex-end;background:linear-gradient(120deg,#39235d,#17394c);border-color:#7956ad;border-radius:13px 13px 4px 13px}.community-message time{display:block;color:#aeb4d1;font-size:9px;margin-top:5px;text-align:right}.community-compose{display:flex;align-items:flex-end;gap:8px}.community-compose textarea{resize:vertical;min-height:44px;max-height:120px}.community-empty{margin:auto;text-align:center;padding:30px 12px;color:var(--muted)}.community-empty span{display:block;font:52px "DejaVu Sans",serif;color:#c5a6ff;text-shadow:0 0 20px #9b5cff;margin-bottom:12px}.community-empty b{display:block;color:#fff;font:700 13px Orbitron}.community-empty p{font-size:11px;line-height:1.6}.community-privacy-note{margin-top:14px;line-height:1.6}.community-contact.selected{border-color:var(--cyan);background:#172a3d}.community-contact-list .muted{margin:4px 0}
+@media(max-width:700px){.community-columns,.community-chat-layout{grid-template-columns:1fr}.community-chat-sidebar{min-height:0}.community-chat-main{min-height:390px}.community-hero-piece{font-size:70px}.community-search{flex-wrap:wrap}.community-search button{width:100%}.community-contact{align-items:flex-start}.community-contact-actions{max-width:115px}}
+
 </style>
 </head>
 <body>
-<div class="build-watermark" aria-hidden="true">v0.66</div>
+<div class="build-watermark" aria-hidden="true">v0.67</div>
 <div class="app">
 <aside class="sidebar">
  <div class="brand brand-image" role="button" tabindex="0" aria-label="Volver a Inicio" onclick="showView('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showView('home')}"><img class="brand-logo-image" src="plusmate-web.webp?v=59" alt="Símbolo de caballo y dama"/></div>
@@ -70,6 +77,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
  <button data-view="lessons"><span class="ico">♖</span>Academia</button>
  <button data-view="puzzles"><span class="ico">♗</span>Desafíos</button>
  <button data-view="profile"><span class="ico">♘</span>Mi progreso</button>
+ <button data-view="community"><span class="ico">♙</span>Comunidad</button>
  <button data-view="settings"><span class="ico">♕</span>Ajustes</button>
  </nav></div>
  <div class="side-bottom"><strong>SUBE DE NIVEL</strong><p>Un movimiento inteligente cada día te acerca a tu próxima insignia.</p><div class="mini-progress"><i id="sideBar"></i></div></div>
@@ -123,6 +131,27 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
   <div class="stats"><div class="stat"><small>XP acumulados</small><strong id="pXP">0</strong></div><div class="stat"><small>Victorias</small><strong id="pWins">0</strong></div><div class="stat"><small>Acierto en retos</small><strong id="pRate">0%</strong></div><div class="stat"><small>Racha de retos</small><strong id="pStreak">0</strong></div></div>
   <div class="panel"><h3>INSIGNIAS</h3><div class="badges" id="badges"></div></div>
   <div class="panel" style="margin-top:14px"><h3>HISTORIAL</h3><div class="feed" id="history">Aún no hay actividad registrada.</div><button class="soft" onclick="resetProgress()" style="margin-top:10px">Reiniciar progreso</button></div>
+ </section>
+
+ <section class="view" id="community">
+  <div class="hero community-hero"><div><div class="eyebrow">JUGAMOS JUNTOS</div><h2>COMUNIDAD +MATE</h2><p>Encuentra jugadores, crea amistades y habla con ellos en privado. Solo tus amigos aceptados podrán escribirte.</p></div><span class="community-hero-piece">♟</span></div>
+  <div class="panel community-gate" id="communityAuthGate" hidden><h3>INICIA SESIÓN PARA ENTRAR</h3><p>La comunidad está vinculada a tu cuenta +MATE. Inicia sesión para buscar jugadores y hablar con tus amigos.</p><button class="primary" type="button" onclick="showView('settings')">Ir a mi cuenta</button></div>
+  <div id="communityMain" hidden>
+   <div class="community-tabs"><button type="button" class="community-tab active" id="communityFriendsTab" onclick="switchCommunityTab('friends')">♙ Amigos</button><button type="button" class="community-tab" id="communityMessagesTab" onclick="switchCommunityTab('messages')">✉ Mensajes</button></div>
+   <div id="communityFriendsPanel">
+    <div class="panel" style="margin-bottom:14px"><h3>BUSCAR JUGADORES</h3><p class="muted">Busca por nombre de usuario. No mostramos correos, edad ni otros datos privados.</p><div class="community-search"><input id="communitySearchInput" type="search" maxlength="30" placeholder="Escribe un nombre de usuario…" onkeydown="if(event.key==='Enter')searchCommunityPlayers()"><button class="primary" type="button" onclick="searchCommunityPlayers()">Buscar</button></div><p class="muted" id="communitySearchFeedback" role="status" aria-live="polite"></p><div id="communitySearchResults" class="community-contact-list"></div></div>
+    <div class="community-columns">
+     <div class="panel"><h3>SOLICITUDES RECIBIDAS <span class="pill" id="communityIncomingCount">0</span></h3><div id="communityIncoming" class="community-contact-list"><p class="muted">No tienes solicitudes pendientes.</p></div></div>
+     <div class="panel"><h3>SOLICITUDES ENVIADAS</h3><div id="communityOutgoing" class="community-contact-list"><p class="muted">No has enviado solicitudes.</p></div></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><h3>TUS AMIGOS <span class="pill" id="communityFriendsCount">0</span></h3><div id="communityFriendsList" class="community-contact-list"><p class="muted">Todavía no tienes amigos. ¡Busca a alguien!</p></div></div>
+    <div class="panel" style="margin-top:14px"><h3>USUARIOS BLOQUEADOS</h3><div id="communityBlockedList" class="community-contact-list"><p class="muted">No has bloqueado a nadie.</p></div></div>
+   </div>
+   <div id="communityMessagesPanel" hidden>
+    <div class="community-chat-layout"><div class="panel community-chat-sidebar"><h3>CONVERSACIONES</h3><div id="communityChatContacts" class="community-contact-list"><p class="muted">Añade amigos para empezar a hablar.</p></div></div><div class="panel community-chat-main" id="communityChatMain"><div class="community-empty"><span>♕</span><b>TUS MENSAJES PRIVADOS</b><p>Selecciona un amigo para abrir una conversación.</p></div></div></div>
+   </div>
+   <p class="muted community-privacy-note">Protección de la comunidad: solo puedes escribir a amigos aceptados. Puedes bloquear a cualquier jugador; al hacerlo, se corta el contacto y el acceso a la conversación.</p>
+  </div>
  </section>
  <section class="view" id="settings">
 
@@ -299,13 +328,16 @@ function setAuthMessage(message,isError=false){
  const el=$('authFeedback');if(el){el.textContent=message;el.style.color=isError?'#ff8b9b':'#8cecff'}
 }
 function renderAuthState(user){
+ const previousCommunityUser=currentAuthUser;
  currentAuthUser=user||null;
+ if(previousCommunityUser?.id!==currentAuthUser?.id)resetCommunitySession();
  const status=$('authStatus'),out=$('signOutBtn'),up=$('signUpBtn'),inBtn=$('signInBtn'),del=$('deleteAccountBtn'),delStatus=$('deleteAccountStatus');
  if(!status)return;
  if(user){
   status.textContent='Sesión iniciada: '+user.email+(user.email_confirmed_at?' · Correo verificado':' · Pendiente de verificar el correo');
   if(out)out.hidden=false;if(up)up.hidden=true;if(inBtn)inBtn.hidden=true;if(del){del.hidden=false;del.disabled=false;del.style.opacity='1'}if(delStatus)delStatus.textContent='Cuenta activa: puedes solicitar su eliminación definitiva.';
   loadPlayerProfile(user);
+  if($('community')?.classList.contains('active'))loadCommunity();
  }else{
   playerProfile={username:'',age:null,gender:'',avatar_id:'knight-violet',photo_path:null};profilePhotoUrl=null;if($('profileUsername'))$('profileUsername').value='';if($('profileAge'))$('profileAge').value='';if($('profileGender'))$('profileGender').value='';renderAvatarGallery();renderProfileAvatar();
   status.textContent='No has iniciado sesión. Puedes crear una cuenta o entrar con la que ya tengas.';
@@ -449,7 +481,223 @@ function level(){return [...LEVELS].reverse().find(x=>data.xp>=x[1])||LEVELS[0]}
 function addXP(n,reason){data.xp+=n;data.history.unshift({text:reason+' · +'+n+' XP',date:new Date().toLocaleDateString('es-ES')});data.history=data.history.slice(0,12);save();toast('+'+n+' XP · '+reason)}
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
 function renderProgress(){let l=level(),idx=LEVELS.indexOf(l),next=l[2],pct=next===Infinity?100:Math.max(0,Math.min(100,(data.xp-l[1])/(next-l[1])*100));$('xpStat').textContent=data.xp+' XP';$('winsStat').textContent=data.wins;$('puzzlesStat').textContent=data.puzzles.length+data.weeklyDone.length;$('lessonsStat').textContent=data.lessons.length;$('topXP').textContent=data.xp+' XP';$('profileLevel').textContent=l[0]+' · Nivel '+(idx+1);$('levelName').textContent=l[0];$('levelProgress').textContent=next===Infinity?'Nivel máximo':(data.xp-l[1])+' / '+(next-l[1])+' XP';$('levelBar').style.width=pct+'%';$('sideBar').style.width=pct+'%';$('levelHint').textContent=next===Infinity?'¡Has alcanzado el nivel máximo!':(next-data.xp)+' XP para '+LEVELS[idx+1][0];$('pXP').textContent=data.xp;$('pWins').textContent=data.wins;$('pRate').textContent=(data.attempts?Math.round(data.correct/data.attempts*100):0)+'%';$('pStreak').textContent=data.bestStreak;$('history').innerHTML=data.history.length?data.history.map(x=>'• '+x.text+' <span style="color:#737b9f">('+x.date+')</span>').join('<br>'):'Aún no hay actividad registrada.';let badges=[['♟','Primeros pasos',data.lessons.length>0],['✦','Táctico',data.puzzles.length>0],['⚔','Combatiente',data.wins>0],['⚡','Racha de cinco',data.bestStreak>=5],['🏆','Semana completa',data.weeklyDone.length===7],['🏅','500 XP',data.xp>=500],['👑','Gran maestro',data.xp>=7000]];$('badges').innerHTML=badges.map(b=>`<div class="badge-card ${b[2]?'':'locked'}"><span>${b[0]}</span><b>${b[1]}</b><small>${b[2]?'Desbloqueada':'Bloqueada'}</small></div>`).join('')}
-function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('pageTitle').textContent=({home:'Panel de control',play:'Zona de juego',lessons:'Academia',puzzles:'Desafíos tácticos',profile:'Mi progreso',settings:'Ajustes'})[v];if(v==='lessons')renderLessons();if(v==='puzzles')renderPuzzles();if(v==='profile')renderProgress();window.scrollTo({top:0,behavior:'smooth'})}
+
+/* Comunidad +MATE: amistades, solicitudes y mensajes privados. */
+let communityChannel=null;
+let communityContacts=[];
+let communityBlocked=[];
+let activeCommunityContact=null;
+let activeCommunityMessages=[];
+let communityMode='friends';
+let communityRefreshing=false;
+function communityEscape(value){
+ return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function communityAvatar(id){
+ const a=(typeof CHESS_AVATARS!=='undefined'?CHESS_AVATARS:[]).find(x=>x.id===id)||{piece:'♟',tone:'#c7a6ff'};
+ return '<div class="community-contact-avatar" aria-hidden="true" style="color:'+communityEscape(a.tone)+'">'+communityEscape(a.piece)+'</div>';
+}
+function resetCommunitySession(){
+ if(communityChannel&&supabaseClient){supabaseClient.removeChannel(communityChannel);communityChannel=null}
+ communityContacts=[];communityBlocked=[];activeCommunityContact=null;activeCommunityMessages=[];
+ const gate=$('communityAuthGate'),main=$('communityMain');
+ if(gate)gate.hidden=true;if(main)main.hidden=true;
+}
+function switchCommunityTab(tab){
+ communityMode=tab==='messages'?'messages':'friends';
+ $('communityFriendsPanel').hidden=communityMode!=='friends';
+ $('communityMessagesPanel').hidden=communityMode!=='messages';
+ $('communityFriendsTab').classList.toggle('active',communityMode==='friends');
+ $('communityMessagesTab').classList.toggle('active',communityMode==='messages');
+ if(communityMode==='messages')renderCommunityMessages();
+}
+async function loadCommunity(){
+ const gate=$('communityAuthGate'),main=$('communityMain');
+ if(!currentAuthUser||!supabaseClient){
+  if(gate)gate.hidden=false;if(main)main.hidden=true;return;
+ }
+ if(gate)gate.hidden=true;if(main)main.hidden=false;
+ await refreshCommunityData();
+ initCommunityRealtime();
+}
+async function refreshCommunityData(){
+ if(!currentAuthUser||!supabaseClient||communityRefreshing)return;
+ communityRefreshing=true;
+ try{
+  const [contactsResult,blockedResult]=await Promise.all([
+   supabaseClient.rpc('get_plusmate_contacts'),
+   supabaseClient.rpc('get_plusmate_blocked_players')
+  ]);
+  if(contactsResult.error)throw contactsResult.error;
+  if(blockedResult.error)throw blockedResult.error;
+  communityContacts=contactsResult.data||[];
+  communityBlocked=blockedResult.data||[];
+  if(activeCommunityContact&&!communityContacts.some(x=>x.friendship_id===activeCommunityContact.friendship_id&&x.status==='accepted')){
+   activeCommunityContact=null;activeCommunityMessages=[];
+  }
+  renderCommunityContacts();
+  if(communityMode==='messages')renderCommunityMessages();
+ }catch(error){
+  const el=$('communitySearchFeedback');if(el)el.textContent='No se ha podido cargar la comunidad: '+(error.message||error);
+ }finally{communityRefreshing=false}
+}
+function initCommunityRealtime(){
+ if(!supabaseClient||!currentAuthUser)return;
+ if(communityChannel)supabaseClient.removeChannel(communityChannel);
+ const ownerId=currentAuthUser.id;
+ communityChannel=supabaseClient.channel('plusmate-community-'+ownerId)
+  .on('postgres_changes',{event:'*',schema:'public',table:'player_friendships'},()=>{refreshCommunityData()})
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'player_messages'},payload=>{
+   const msg=payload.new||{};
+   if(msg.sender_id!==ownerId){
+    const who=communityContacts.find(x=>x.friendship_id===msg.friendship_id);
+    if(!(activeCommunityContact&&activeCommunityContact.friendship_id===msg.friendship_id))toast('Nuevo mensaje de '+(who?.username||'un amigo'));
+   }
+   refreshCommunityData();
+   if(activeCommunityContact&&activeCommunityContact.friendship_id===msg.friendship_id)loadCommunityMessages();
+  }).subscribe();
+}
+function renderCommunityContacts(){
+ const me=currentAuthUser?.id;
+ const incoming=communityContacts.filter(x=>x.status==='pending'&&x.requested_by!==me);
+ const outgoing=communityContacts.filter(x=>x.status==='pending'&&x.requested_by===me);
+ const friends=communityContacts.filter(x=>x.status==='accepted');
+ const declined=communityContacts.filter(x=>x.status==='declined');
+ $('communityIncomingCount').textContent=String(incoming.length);
+ $('communityFriendsCount').textContent=String(friends.length);
+ $('communityIncoming').innerHTML=incoming.length?incoming.map(x=>communityContactMarkup(x,'incoming')).join(''):'<p class="muted">No tienes solicitudes pendientes.</p>';
+ $('communityOutgoing').innerHTML=outgoing.length?outgoing.map(x=>communityContactMarkup(x,'outgoing')).join(''):'<p class="muted">No has enviado solicitudes.</p>';
+ $('communityFriendsList').innerHTML=friends.length?friends.map(x=>communityContactMarkup(x,'friend')).join(''):'<p class="muted">Todavía no tienes amigos. ¡Busca a alguien!</p>';
+ if(declined.length)$('communityOutgoing').innerHTML+=declined.map(x=>communityContactMarkup(x,'declined')).join('');
+ $('communityBlockedList').innerHTML=communityBlocked.length?communityBlocked.map(x=>'<div class="community-contact">'+communityAvatar(x.avatar_id)+'<div class="community-contact-info"><b>'+communityEscape(x.username)+'</b><small>Usuario bloqueado</small></div><div class="community-contact-actions"><button class="soft" type="button" onclick="unblockCommunityUser(\''+communityEscape(x.blocked_id)+'\')">Desbloquear</button></div></div>').join(''):'<p class="muted">No has bloqueado a nadie.</p>';
+ if(communityMode==='messages')renderCommunityMessages();
+}
+function communityContactMarkup(x,kind){
+ const id=communityEscape(x.friendship_id),uid=communityEscape(x.user_id),name=communityEscape(x.username);
+ let actions='';
+ if(kind==='incoming')actions='<button class="primary" type="button" onclick="respondCommunityRequest(\''+id+'\',\'accepted\')">Aceptar</button><button class="soft" type="button" onclick="respondCommunityRequest(\''+id+'\',\'declined\')">Rechazar</button><button class="soft" type="button" onclick="blockCommunityUser(\''+uid+'\',\''+id+'\')">Bloquear</button>';
+ else if(kind==='outgoing')actions='<button class="soft" type="button" onclick="cancelCommunityRequest(\''+id+'\')">Cancelar</button>';
+ else if(kind==='friend')actions='<button class="primary" type="button" onclick="openCommunityChatById(\''+id+'\')">Mensaje</button><button class="soft" type="button" onclick="blockCommunityUser(\''+uid+'\',\''+id+'\')">Bloquear</button>';
+ else actions='<button class="soft" type="button" onclick="cancelCommunityRequest(\''+id+'\')">Quitar</button>';
+ const label=kind==='incoming'?'Quiere ser tu amigo':kind==='outgoing'?'Solicitud pendiente':kind==='friend'?'Amigo': 'Solicitud rechazada';
+ return '<div class="community-contact">'+communityAvatar(x.avatar_id)+'<div class="community-contact-info"><b>'+name+'</b><small>'+label+'</small></div><div class="community-contact-actions">'+actions+'</div></div>';
+}
+async function searchCommunityPlayers(){
+ const input=$('communitySearchInput'),feedback=$('communitySearchFeedback'),results=$('communitySearchResults');
+ const term=(input?.value||'').trim();
+ results.innerHTML='';
+ if(term.length<2){feedback.textContent='Escribe al menos 2 caracteres.';return}
+ feedback.textContent='Buscando jugadores…';
+ try{
+  const {data,error}=await supabaseClient.rpc('search_plusmate_players',{search_term:term});
+  if(error)throw error;
+  if(!data?.length){feedback.textContent='No hemos encontrado jugadores con ese nombre.';return}
+  feedback.textContent=data.length+' jugador(es) encontrado(s).';
+  results.innerHTML=data.map(x=>{
+   const uid=communityEscape(x.user_id),name=communityEscape(x.username);
+   const relation=communityContacts.find(c=>c.user_id===x.user_id);
+   let action='<button class="primary" type="button" onclick="sendCommunityRequest(\''+uid+'\')">Añadir amigo</button>';
+   if(relation?.status==='accepted')action='<span class="pill">YA SOIS AMIGOS</span>';
+   else if(relation?.status==='pending')action='<span class="pill">'+(relation.requested_by===currentAuthUser.id?'SOLICITUD ENVIADA':'TE HA ENVIADO UNA SOLICITUD')+'</span>';
+   return '<div class="community-contact">'+communityAvatar(x.avatar_id)+'<div class="community-contact-info"><b>'+name+'</b><small>Jugador de +MATE</small></div><div class="community-contact-actions">'+action+'</div></div>';
+  }).join('');
+ }catch(error){feedback.textContent='Error en la búsqueda: '+(error.message||error)}
+}
+async function sendCommunityRequest(userId){
+ if(!currentAuthUser)return;
+ const userOne=currentAuthUser.id.toLowerCase()<userId.toLowerCase()?currentAuthUser.id:userId;
+ const userTwo=userOne===currentAuthUser.id?userId:currentAuthUser.id;
+ try{
+  let result=await supabaseClient.from('player_friendships').insert({user_one:userOne,user_two:userTwo,requested_by:currentAuthUser.id,status:'pending'});
+  if(result.error?.code==='23505'){
+   const existing=await supabaseClient.from('player_friendships').select('id,status').eq('user_one',userOne).eq('user_two',userTwo).maybeSingle();
+   if(existing.data?.status==='declined'){
+    const removed=await supabaseClient.from('player_friendships').delete().eq('id',existing.data.id);
+    if(removed.error)throw removed.error;
+    result=await supabaseClient.from('player_friendships').insert({user_one:userOne,user_two:userTwo,requested_by:currentAuthUser.id,status:'pending'});
+   }else throw new Error(existing.data?.status==='accepted'?'Ya sois amigos.':'Ya existe una solicitud pendiente.');
+  }
+  if(result.error)throw result.error;
+  toast('Solicitud de amistad enviada');
+  await refreshCommunityData();await searchCommunityPlayers();
+ }catch(error){$('communitySearchFeedback').textContent=error.message||'No se ha podido enviar la solicitud.'}
+}
+async function respondCommunityRequest(id,status){
+ try{
+  const {error}=await supabaseClient.from('player_friendships').update({status}).eq('id',id).eq('status','pending');
+  if(error)throw error;
+  toast(status==='accepted'?'¡Ya sois amigos!':'Solicitud rechazada');
+  await refreshCommunityData();
+ }catch(error){toast(error.message||'No se ha podido responder')}
+}
+async function cancelCommunityRequest(id){
+ if(!confirm('¿Quieres quitar esta solicitud o relación?'))return;
+ const {error}=await supabaseClient.from('player_friendships').delete().eq('id',id);
+ if(error){toast(error.message||'No se ha podido quitar');return}
+ if(activeCommunityContact?.friendship_id===id){activeCommunityContact=null;activeCommunityMessages=[]}
+ await refreshCommunityData();
+}
+async function blockCommunityUser(userId,friendshipId){
+ if(!confirm('¿Bloquear a este jugador? No podrá enviarte solicitudes ni mensajes y se eliminará vuestra amistad.'))return;
+ try{
+  const {error}=await supabaseClient.from('player_blocks').insert({blocker_id:currentAuthUser.id,blocked_id:userId});
+  if(error&&error.code!=='23505')throw error;
+  if(friendshipId){const removed=await supabaseClient.from('player_friendships').delete().eq('id',friendshipId);if(removed.error)throw removed.error}
+  if(activeCommunityContact?.user_id===userId){activeCommunityContact=null;activeCommunityMessages=[]}
+  toast('Jugador bloqueado');await refreshCommunityData();
+ }catch(error){toast(error.message||'No se ha podido bloquear')}
+}
+async function unblockCommunityUser(userId){
+ const {error}=await supabaseClient.from('player_blocks').delete().eq('blocker_id',currentAuthUser.id).eq('blocked_id',userId);
+ if(error){toast(error.message||'No se ha podido desbloquear');return}
+ toast('Jugador desbloqueado');await refreshCommunityData();
+}
+function openCommunityChatById(friendshipId){
+ const friend=communityContacts.find(x=>x.friendship_id===friendshipId&&x.status==='accepted');
+ if(!friend)return;
+ activeCommunityContact=friend;activeCommunityMessages=[];
+ switchCommunityTab('messages');renderCommunityMessages();loadCommunityMessages();
+}
+function renderCommunityMessages(){
+ const friends=communityContacts.filter(x=>x.status==='accepted');
+ $('communityChatContacts').innerHTML=friends.length?friends.map(x=>{
+  const selected=activeCommunityContact?.friendship_id===x.friendship_id;
+  return '<button type="button" class="community-contact '+(selected?'selected':'')+'" style="width:100%;text-align:left;color:inherit" onclick="openCommunityChatById(\''+communityEscape(x.friendship_id)+'\')">'+communityAvatar(x.avatar_id)+'<span class="community-contact-info"><b>'+communityEscape(x.username)+'</b><small>Conversación privada</small></span></button>';
+ }).join(''):'<p class="muted">Todavía no tienes amigos. Busca jugadores y acepta solicitudes para poder conversar.</p>';
+ const main=$('communityChatMain');
+ if(!activeCommunityContact){main.innerHTML='<div class="community-empty"><span>♕</span><b>TUS MENSAJES PRIVADOS</b><p>Selecciona un amigo para abrir una conversación.</p></div>';return}
+ const friend=activeCommunityContact;
+ main.innerHTML='<div class="community-chat-header">'+communityAvatar(friend.avatar_id)+'<div><b>'+communityEscape(friend.username)+'</b><small>Conversación privada · solo amigos</small></div><button class="soft" type="button" onclick="blockCommunityUser(\''+communityEscape(friend.user_id)+'\',\''+communityEscape(friend.friendship_id)+'\')">Bloquear</button></div><div class="community-message-list" id="communityMessageList">'+(activeCommunityMessages.length?activeCommunityMessages.map(communityMessageMarkup).join(''):'<p class="muted" style="text-align:center">Todavía no hay mensajes. ¡Saluda a tu amigo!</p>')+'</div><div class="community-compose"><textarea id="communityMessageInput" maxlength="2000" rows="2" placeholder="Escribe un mensaje…" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();sendCommunityMessage()}"></textarea><button class="primary" type="button" onclick="sendCommunityMessage()">Enviar</button></div><p class="muted" style="margin:0">Máximo 2.000 caracteres. Intro para enviar · Mayús + Intro para nueva línea.</p>';
+ const list=$('communityMessageList');if(list)list.scrollTop=list.scrollHeight;
+}
+function communityMessageMarkup(m){
+ const mine=m.sender_id===currentAuthUser?.id;
+ const date=new Date(m.created_at);
+ const stamp=date.toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+ return '<div class="community-message '+(mine?'mine':'')+'">'+communityEscape(m.body)+'<time>'+stamp+'</time></div>';
+}
+async function loadCommunityMessages(){
+ if(!activeCommunityContact||!supabaseClient)return;
+ const friendshipId=activeCommunityContact.friendship_id;
+ try{
+  const {data,error}=await supabaseClient.from('player_messages').select('id,sender_id,body,created_at').eq('friendship_id',friendshipId).order('created_at',{ascending:true}).limit(100);
+  if(error)throw error;
+  if(!activeCommunityContact||activeCommunityContact.friendship_id!==friendshipId)return;
+  activeCommunityMessages=data||[];
+  renderCommunityMessages();
+ }catch(error){const main=$('communityChatMain');if(main)main.insertAdjacentHTML('beforeend','<p class="muted">No se han podido cargar los mensajes: '+communityEscape(error.message||error)+'</p>')}
+}
+async function sendCommunityMessage(){
+ const input=$('communityMessageInput'),body=(input?.value||'').trim();
+ if(!body||!activeCommunityContact)return;
+ if(body.length>2000){toast('El mensaje supera los 2.000 caracteres');return}
+ const {error}=await supabaseClient.from('player_messages').insert({friendship_id:activeCommunityContact.friendship_id,sender_id:currentAuthUser.id,body});
+ if(error){toast(error.message||'No se ha podido enviar el mensaje');return}
+ input.value='';
+ await loadCommunityMessages();
+}
+
+function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('pageTitle').textContent=({home:'Panel de control',play:'Zona de juego',lessons:'Academia',puzzles:'Desafíos tácticos',profile:'Mi progreso',settings:'Ajustes',community:'Comunidad'})[v];if(v==='lessons')renderLessons();if(v==='puzzles')renderPuzzles();if(v==='profile')renderProgress();if(v==='community')loadCommunity();window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 function startTask(kind,item){gameResultRecorded=false;modeTask={kind,item};gameMode='task';human='w';flipped=false;undoUses=0;historyViewIndex=null;clockStarted=false;clockOn=false;clockExpired=false;clearInterval(clockTimer);seconds={w:600,b:600};updateClockDisplay();$('clockBtn').disabled=true;taskDone=false;attempts=0;firstTry=true;game=makeChess(item.fen==='start'?undefined:item.fen);initialFen=game.fen();selected=null;legalTargets=[];lastMove=null;$('taskTitle').textContent=kind==='lesson'?'OBJETIVO DE LECCIÓN':'OBJETIVO DEL DESAFÍO';$('taskText').textContent=item.objective;$('feedback').textContent='Selecciona la pieza y realiza tu movimiento.';$('gameStatus').textContent=kind==='lesson'?'Lección':'Desafío';showView('play');renderBoard()}
 function renderLessons(){$('lessonCards').innerHTML=lessons.map((x,i)=>{const completed=data.lessons.includes(x.id),unlocked=i===0||data.lessons.includes(lessons[i-1].id);return `<article class="lesson-card ${unlocked?'':'locked'}"><div class="big">${x.icon}</div><span class="pill">${x.stage}</span><h3>${x.title}</h3><p>${x.desc}</p><span class="pill">${completed?'COMPLETADA':unlocked?'+100 XP':'BLOQUEADA · COMPLETA LA ANTERIOR'}</span><br><button class="primary" ${unlocked?'':'disabled'} onclick="startTask('lesson',lessons.find(x=>x.id==='${x.id}'))">${completed?'Repetir':unlocked?'Empezar lección':'Completa la anterior'}</button></article>`}).join('')}
