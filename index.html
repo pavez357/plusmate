@@ -599,7 +599,7 @@ async function searchCommunityPlayers(){
    let action='<button class="primary" type="button" onclick="sendCommunityRequest(\''+uid+'\')">Añadir amigo</button>';
    if(relation?.status==='accepted')action='<span class="pill">YA SOIS AMIGOS</span>';
    else if(relation?.status==='pending')action='<span class="pill">'+(relation.requested_by===currentAuthUser.id?'SOLICITUD ENVIADA':'TE HA ENVIADO UNA SOLICITUD')+'</span>';
-   action+='<button class="soft" type="button" onclick="blockCommunityUser(\\''+uid+'\\',\\''+(relation?.friendship_id||'')+'\\')">Bloquear</button>';
+   action+='<button class="soft" type="button" onclick="blockCommunityUser(\''+uid+'\',\''+(relation?.friendship_id||'')+'\')">Bloquear</button>';
    return '<div class="community-contact">'+communityAvatar(x.avatar_id)+'<div class="community-contact-info"><b>'+name+'</b><small>Jugador de +MATE</small></div><div class="community-contact-actions">'+action+'</div></div>';
   }).join('');
  }catch(error){feedback.textContent='Error en la búsqueda: '+(error.message||error)}
