@@ -147,7 +147,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
   </div>
   <div class="panel" style="margin-bottom:14px"><h3>DATOS DEL JUGADOR</h3>
    <div class="profile-form-grid">
-    <label class="profile-field"><span class="muted">Nombre de usuario único *</span><input id="profileUsername" type="text" maxlength="20" autocomplete="nickname" placeholder="TuNombre"></label>
+    <label class="profile-field"><span class="muted">Nombre de usuario único *</span><input id="profileUsername" type="text" maxlength="20" autocomplete="nickname" placeholder="TuNombre" oninput="updateTopPlayerName(this.value)"></label>
     <label class="profile-field"><span class="muted">Edad (opcional)</span><input id="profileAge" type="number" min="5" max="120" inputmode="numeric" placeholder="Edad"></label>
     <label class="profile-field"><span class="muted">Género (opcional)</span><select id="profileGender"><option value="">Prefiero no indicarlo</option><option value="masculino">Masculino</option><option value="femenino">Femenino</option><option value="otro">Otro</option></select></label>
    </div>
@@ -166,7 +166,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
   </div></div>
   <div class="panel"><h3>PRÓXIMAS PREFERENCIAS</h3><p class="muted" style="line-height:1.7;margin-bottom:0">Tema visual · Sonidos · Notificaciones · Idioma · Privacidad del perfil.</p></div>
  </section>
-</main></div><div class="camera-modal" id="profileCameraModal" role="dialog" aria-modal="true" aria-labelledby="cameraTitle"><div class="camera-card"><div class="eyebrow">PERSONALIZA TU PERFIL</div><h2 id="cameraTitle">Haz tu fotografía</h2><video id="profileCameraVideo" autoplay playsinline muted></video><p class="muted" id="cameraFeedback">Activa la cámara para hacer tu foto.</p><div class="camera-actions"><button class="primary" type="button" onclick="captureProfilePhoto()">Hacer foto</button><button class="soft" type="button" onclick="closeProfileCamera()">Cancelar</button></div></div></div><div class="promotion-modal" id="promotionModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="promotionTitle"><div class="promotion-card"><div class="eyebrow">CORONACIÓN</div><h2 id="promotionTitle">¿En qué pieza quieres coronar?</h2><p id="promotionSubtitle">Elige tu pieza</p><div class="promotion-options"><button type="button" data-promotion="q" onclick="choosePromotion('q')" aria-label="Coronar en dama"><span class="promotion-piece">♕</span><b>Dama</b></button><button type="button" data-promotion="r" onclick="choosePromotion('r')" aria-label="Coronar en torre"><span class="promotion-piece">♖</span><b>Torre</b></button><button type="button" data-promotion="b" onclick="choosePromotion('b')" aria-label="Coronar en alfil"><span class="promotion-piece">♗</span><b>Alfil</b></button><button type="button" data-promotion="n" onclick="choosePromotion('n')" aria-label="Coronar en caballo"><span class="promotion-piece">♘</span><b>Caballo</b></button></div></div></div><div class="toast" id="toast"></div>
+</main></div><div class="camera-modal" id="profileCameraModal" role="dialog" aria-modal="true" aria-labelledby="cameraTitle"><div class="camera-card"><div class="eyebrow">PERSONALIZA TU PERFIL</div><h2 id="cameraTitle">Haz tu fotografía</h2><video id="profileCameraVideo" autoplay playsinline muted></video><p class="muted" id="cameraFeedback">Activa la cámara para hacer tu foto.</p><div class="camera-actions"><button class="soft" type="button" id="switchProfileCameraBtn" onclick="switchProfileCamera()">↻ Cambiar cámara</button><button class="primary" type="button" onclick="captureProfilePhoto()">Hacer foto</button><button class="soft" type="button" onclick="closeProfileCamera()">Cancelar</button></div></div></div><div class="promotion-modal" id="promotionModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="promotionTitle"><div class="promotion-card"><div class="eyebrow">CORONACIÓN</div><h2 id="promotionTitle">¿En qué pieza quieres coronar?</h2><p id="promotionSubtitle">Elige tu pieza</p><div class="promotion-options"><button type="button" data-promotion="q" onclick="choosePromotion('q')" aria-label="Coronar en dama"><span class="promotion-piece">♕</span><b>Dama</b></button><button type="button" data-promotion="r" onclick="choosePromotion('r')" aria-label="Coronar en torre"><span class="promotion-piece">♖</span><b>Torre</b></button><button type="button" data-promotion="b" onclick="choosePromotion('b')" aria-label="Coronar en alfil"><span class="promotion-piece">♗</span><b>Alfil</b></button><button type="button" data-promotion="n" onclick="choosePromotion('n')" aria-label="Coronar en caballo"><span class="promotion-piece">♘</span><b>Caballo</b></button></div></div></div><div class="toast" id="toast"></div>
 <script src="./chess.js?v=59"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -203,7 +203,8 @@ function selectChessAvatar(id){
  renderAvatarGallery();renderProfileAvatar();
 }
 function useChessAvatar(){selectChessAvatar(playerProfile.avatar_id||'knight-violet');profileMessage('Has elegido un avatar de ajedrez. Guarda el perfil para confirmar el cambio.')}
-function renderProfileAvatar(){
+function updateTopPlayerName(value){const topName=document.querySelector('.topbar .profile b');if(topName)topName.textContent=value.trim()||'Jugador'}
+ function renderProfileAvatar(){
  const a=CHESS_AVATARS.find(x=>x.id===playerProfile.avatar_id)||CHESS_AVATARS[0];
  const preview=$('settingsAvatarPreview'),top=document.querySelector('.topbar .profile .avatar');
  const markup=playerProfile.photo_path&&profilePhotoUrl?'<img src="'+profilePhotoUrl+'" alt="Foto de perfil">':'<span style="color:'+a.tone+'">'+a.piece+'</span>';
@@ -237,10 +238,10 @@ async function openProfileCamera(){
  try{
   feedback.textContent='Solicitando permiso para usar la cámara…';
   modal.classList.add('open');
-  profileCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}}});
+  profileCameraFacing='environment';profileCameraStream=await requestProfileCamera(profileCameraFacing);
   video.srcObject=profileCameraStream;
   await video.play();
-  feedback.textContent='Encuadra tu foto y pulsa «Hacer foto».';
+  feedback.textContent='Cámara trasera activa. Pulsa «Cambiar cámara» para hacerte un selfie.';
  }catch(error){
   closeProfileCamera();
   profileMessage(error.name==='NotAllowedError'?'No se concedió permiso para usar la cámara. Actívalo en los permisos del navegador.':error.name==='NotFoundError'?'No se encontró una cámara disponible.':'No se pudo abrir la cámara: '+(error.message||error),true);
