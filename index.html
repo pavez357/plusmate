@@ -501,7 +501,7 @@ function resetCommunitySession(){
  if(communityChannel&&supabaseClient){supabaseClient.removeChannel(communityChannel);communityChannel=null}
  communityContacts=[];communityBlocked=[];activeCommunityContact=null;activeCommunityMessages=[];
  const gate=$('communityAuthGate'),main=$('communityMain');
- if(gate)gate.hidden=true;if(main)main.hidden=true;
+ if(gate)gate.hidden=!!currentAuthUser;if(main)main.hidden=!currentAuthUser;
 }
 function switchCommunityTab(tab){
  communityMode=tab==='messages'?'messages':'friends';
