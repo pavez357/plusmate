@@ -358,7 +358,7 @@ function renderAuthState(user){
   status.textContent='Sesión iniciada: '+user.email+(user.email_confirmed_at?' · Correo verificado':' · Pendiente de verificar el correo');
   if(out)out.hidden=false;if(up)up.hidden=true;if(inBtn)inBtn.hidden=true;if(del){del.hidden=false;del.disabled=false;del.style.opacity='1'}if(delStatus)delStatus.textContent='Cuenta activa: puedes solicitar su eliminación definitiva.';
   loadPlayerProfile(user);
-  if($('community')?.classList.contains('active'))loadCommunity();
+  loadCommunity();
  }else{
   playerProfile={username:'',age:null,gender:'',avatar_id:'knight-violet',photo_path:null};profilePhotoUrl=null;if($('profileUsername'))$('profileUsername').value='';if($('profileAge'))$('profileAge').value='';if($('profileGender'))$('profileGender').value='';renderAvatarGallery();renderProfileAvatar();
   status.textContent='No has iniciado sesión. Puedes crear una cuenta o entrar con la que ya tengas.';
