@@ -1,4 +1,4 @@
-const CACHE='plusmate-community-notifications-v73';
+const CACHE='plusmate-community-notifications-v74';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
