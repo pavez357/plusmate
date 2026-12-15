@@ -1,4 +1,4 @@
-const CACHE='plusmate-build-watermark-v67';
+const CACHE='plusmate-community-notifications-v73';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
@@ -15,9 +15,7 @@ self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET')return;
   const url=new URL(request.url);
-  // No interceptar bibliotecas externas, fuentes ni otros recursos de terceros.
   if(url.origin!==self.location.origin)return;
-
   event.respondWith((async()=>{
     const cached=await caches.match(request);
     if(cached)return cached;
@@ -29,9 +27,7 @@ self.addEventListener('fetch',event=>{
       }
       return response;
     }catch(error){
-      if(request.mode==='navigate'){
-        return (await caches.match('./index.html'))||Response.error();
-      }
+      if(request.mode==='navigate')return (await caches.match('./index.html'))||Response.error();
       return (await caches.match(request))||Response.error();
     }
   })());
