@@ -716,6 +716,14 @@ function communityMessageMarkup(m){
  const stamp=date.toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
  return '<div class="community-message '+(mine?'mine':'')+'">'+communityEscape(m.body)+'<time>'+stamp+'</time></div>';
 }
+async function markCommunityMessagesRead(friendshipId){
+ if(!currentAuthUser||!supabaseClient||!friendshipId)return;
+ const {error}=await supabaseClient.rpc('mark_plusmate_messages_read',{target_friendship_id:friendshipId});
+ if(error){console.warn('No se pudo marcar la conversación como leída:',error.message);return}
+ const contact=communityContacts.find(x=>x.friendship_id===friendshipId);
+ if(contact)contact.unread_count=0;
+ updateCommunityBadges();
+}
 async function loadCommunityMessages(){
  if(!activeCommunityContact||!supabaseClient)return;
  const friendshipId=activeCommunityContact.friendship_id;
@@ -724,6 +732,7 @@ async function loadCommunityMessages(){
   if(error)throw error;
   if(!activeCommunityContact||activeCommunityContact.friendship_id!==friendshipId)return;
   activeCommunityMessages=(data||[]).reverse();
+  await markCommunityMessagesRead(friendshipId);
   renderCommunityMessages();
  }catch(error){const main=$('communityChatMain');if(main)main.insertAdjacentHTML('beforeend','<p class="muted">No se han podido cargar los mensajes: '+communityEscape(error.message||error)+'</p>')}
 }
