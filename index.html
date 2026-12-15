@@ -262,6 +262,26 @@ async function loadPlayerProfile(user){
  }catch(error){profileMessage('No se pudo cargar el perfil: '+(error.message||error),true)}
 }
 let profileCameraStream=null;
+let profileCameraFacing='environment';
+async function requestProfileCamera(facing){
+ if(!navigator.mediaDevices?.getUserMedia)throw new Error('El navegador no permite acceder directamente a la cámara.');
+ return navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:1280}}});
+}
+async function switchProfileCamera(){
+ if(!profileCameraStream)return;
+ const feedback=$('cameraFeedback'),video=$('profileCameraVideo');
+ const next=profileCameraFacing==='environment'?'user':'environment';
+ try{
+  profileCameraStream.getTracks().forEach(track=>track.stop());
+  profileCameraStream=await requestProfileCamera(next);
+  profileCameraFacing=next;
+  video.srcObject=profileCameraStream;
+  await video.play();
+  feedback.textContent=next==='user'?'Cámara frontal activa. ¡Sonríe!':'Cámara trasera activa.';
+ }catch(error){
+  feedback.textContent='No se pudo cambiar de cámara: '+(error.message||error);
+ }
+}
 async function openProfileCamera(){
  if(!currentAuthUser||!supabaseClient){profileMessage('Inicia sesión para hacer una fotografía.',true);return}
  const modal=$('profileCameraModal'),video=$('profileCameraVideo'),feedback=$('cameraFeedback');
