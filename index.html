@@ -533,6 +533,7 @@ async function refreshCommunityData(){
   if(blockedResult.error)throw blockedResult.error;
   communityContacts=contactsResult.data||[];
   communityBlocked=blockedResult.data||[];
+  updateCommunityBadges();
   if(activeCommunityContact&&!communityContacts.some(x=>x.friendship_id===activeCommunityContact.friendship_id&&x.status==='accepted')){
    activeCommunityContact=null;activeCommunityMessages=[];
   }
@@ -542,19 +543,56 @@ async function refreshCommunityData(){
   const el=$('communitySearchFeedback');if(el)el.textContent='No se ha podido cargar la comunidad: '+(error.message||error);
  }finally{communityRefreshing=false}
 }
+function notifyCommunityUser(title,body){
+ if(typeof Notification!=='undefined'&&Notification.permission==='granted'){
+  try{new Notification(title,{body,icon:'plusmate-web.webp'})}catch(error){}
+ }
+}
+function updateCommunityBadges(){
+ const incoming=communityContacts.filter(x=>x.status==='pending'&&x.requested_by!==currentAuthUser?.id).length;
+ const unread=communityContacts.reduce((sum,x)=>sum+(x.status==='accepted'?Number(x.unread_count||0):0),0);
+ const total=incoming+unread;
+ const nav=$('communityNavBadge'),req=$('communityRequestsBadge'),msg=$('communityMessagesBadge');
+ if(nav){nav.textContent=String(total);nav.hidden=total===0}
+ if(req){req.textContent=String(incoming);req.hidden=incoming===0}
+ if(msg){msg.textContent=String(unread);msg.hidden=unread===0}
+ const btn=$('communityBrowserNotificationsBtn'),status=$('communityNotificationStatus');
+ if(btn&&typeof Notification!=='undefined'&&Notification.permission==='granted'){btn.hidden=true;if(status)status.textContent='Avisos del navegador activados.'}
+}
+async function enableCommunityBrowserNotifications(){
+ if(!('Notification' in window)){toast('Este navegador no admite notificaciones del sistema.');return}
+ try{
+  const permission=await Notification.requestPermission();
+  if(permission==='granted'){toast('¡Avisos del navegador activados!');updateCommunityBadges()}
+  else toast('No se han concedido permisos de notificación.');
+ }catch(error){toast('No se pudieron activar los avisos.')}
+}
 function initCommunityRealtime(){
  if(!supabaseClient||!currentAuthUser)return;
  if(communityChannel)supabaseClient.removeChannel(communityChannel);
  const ownerId=currentAuthUser.id;
  communityChannel=supabaseClient.channel('plusmate-community-'+ownerId)
-  .on('postgres_changes',{event:'*',schema:'public',table:'player_friendships'},()=>{refreshCommunityData()})
-  .on('postgres_changes',{event:'INSERT',schema:'public',table:'player_messages'},payload=>{
+  .on('postgres_changes',{event:'*',schema:'public',table:'player_friendships'},async payload=>{
+   const row=payload.new||{};
+   if(payload.eventType==='INSERT'&&row.requested_by!==ownerId){
+    const who=communityContacts.find(x=>x.user_id===row.requested_by);
+    const label=who?.username||'Un jugador';
+    toast(label+' te ha enviado una solicitud de amistad');
+    notifyCommunityUser('+MATE · Nueva solicitud',label+' quiere ser tu amigo.');
+   }
+   await refreshCommunityData();
+  })
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'player_messages'},async payload=>{
    const msg=payload.new||{};
    if(msg.sender_id!==ownerId){
     const who=communityContacts.find(x=>x.friendship_id===msg.friendship_id);
-    if(!(activeCommunityContact&&activeCommunityContact.friendship_id===msg.friendship_id))toast('Nuevo mensaje de '+(who?.username||'un amigo'));
+    const label=who?.username||'Un amigo';
+    if(!(activeCommunityContact&&activeCommunityContact.friendship_id===msg.friendship_id)){
+     toast('Nuevo mensaje de '+label);
+     notifyCommunityUser('+MATE · Nuevo mensaje',label+' te ha escrito.');
+    }
    }
-   refreshCommunityData();
+   await refreshCommunityData();
    if(activeCommunityContact&&activeCommunityContact.friendship_id===msg.friendship_id)loadCommunityMessages();
   }).subscribe();
 }
