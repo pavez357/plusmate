@@ -1,4 +1,4 @@
-const CACHE='plusmate-home-logo-flip-v75';
+const CACHE='plusmate-home-logo-art-v76';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
