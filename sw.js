@@ -1,4 +1,4 @@
-const CACHE='plusmate-task-turn-fix-v80';
+const CACHE='plusmate-king-lesson-material-v81';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
