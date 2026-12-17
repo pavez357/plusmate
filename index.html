@@ -802,15 +802,25 @@ async function sendCommunityMessage(){
 }
 
 
-let reviewGame=null,reviewMoves=[],reviewIndex=0,reviewSource='external',reviewAnalyzing=false;
+let reviewGame=null,reviewMoves=[],reviewIndex=0,reviewSource='external',reviewAnalyzing=false,reviewRecordId=null;
+async function persistReviewGame(pgn,source){
+ reviewRecordId=null;
+ if(!supabaseClient||!currentAuthUser)return;
+ try{
+  const {data:record,error}=await supabaseClient.from('player_games').insert({user_id:currentAuthUser.id,source,pgn,moves_count:reviewMoves.length}).select('id').single();
+  if(error)throw error;
+  reviewRecordId=record.id;
+  reviewSetFeedback('Partida guardada de forma privada en tu cuenta. '+reviewMoves.length+' medias jugadas listas para revisar.');
+ }catch(error){console.warn('+MATE: no se pudo guardar la partida en la nube',error);reviewSetFeedback('Partida cargada en este dispositivo. No se pudo guardar en tu cuenta: '+(error.message||'error de conexión'),true)}
+}
 function reviewSetFeedback(message,error=false){const el=$('reviewFeedback');if(el){el.textContent=message;el.style.color=error?'#ff8b9b':'#8cecff'}}
 function readReviewPGNFile(input){const file=input.files&&input.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{$('reviewPgnInput').value=String(reader.result||'');reviewSetFeedback('Archivo cargado: '+file.name+'. Pulsa «Cargar partida».')};reader.onerror=()=>reviewSetFeedback('No se pudo leer el archivo.',true);reader.readAsText(file)}
 function loadReviewPGN(){
  const pgn=$('reviewPgnInput').value.trim();if(!pgn){reviewSetFeedback('Pega una partida PGN o selecciona un archivo.',true);return}
- try{const parsed=new Chess();const ok=parsed.load_pgn(pgn);if(ok===false)throw new Error('No se ha podido interpretar la notación PGN.');reviewMoves=parsed.history({verbose:true});if(!reviewMoves.length)throw new Error('El PGN no contiene movimientos reconocibles.');reviewGame=new Chess();reviewIndex=0;reviewSource='external';$('reviewWorkspace').hidden=false;renderReviewBoard();renderReviewMoveList();reviewSetFeedback('Partida importada correctamente: '+reviewMoves.length+' medias jugadas.');$('reviewFindings').innerHTML='<p class="muted">Partida cargada. Pulsa «Analizar con Stockfish» para revisar las decisiones.</p>'}
+ try{const parsed=new Chess();const ok=parsed.load_pgn(pgn);if(ok===false)throw new Error('No se ha podido interpretar la notación PGN.');reviewMoves=parsed.history({verbose:true});if(!reviewMoves.length)throw new Error('El PGN no contiene movimientos reconocibles.');reviewGame=new Chess();reviewIndex=0;reviewSource='external';$('reviewWorkspace').hidden=false;renderReviewBoard();renderReviewMoveList();reviewSetFeedback('Partida importada correctamente: '+reviewMoves.length+' medias jugadas.');persistReviewGame(pgn,'external');$('reviewFindings').innerHTML='<p class="muted">Partida cargada. Pulsa «Analizar con Stockfish» para revisar las decisiones.</p>'}
  catch(error){reviewGame=null;reviewMoves=[];$('reviewWorkspace').hidden=true;reviewSetFeedback('PGN no válido: '+error.message,true)}
 }
-function loadCurrentGameForReview(){if(!game||!game.history().length){reviewSetFeedback('Todavía no hay movimientos en la partida actual.',true);return}try{const pgn=game.pgn();$('reviewPgnInput').value=pgn;loadReviewPGN();reviewSource='plusmate';reviewSetFeedback('Partida de +MATE preparada para revisión.')}catch(error){reviewSetFeedback('No se pudo preparar la partida: '+error.message,true)}}
+function loadCurrentGameForReview(){if(!game||!game.history().length){reviewSetFeedback('Todavía no hay movimientos en la partida actual.',true);return}try{const pgn=game.pgn();$('reviewPgnInput').value=pgn;loadReviewPGN();reviewSource='plusmate';persistReviewGame(pgn,'plusmate');reviewSetFeedback('Partida de +MATE preparada para revisión.')}catch(error){reviewSetFeedback('No se pudo preparar la partida: '+error.message,true)}}
 function reviewPosition(index){const g=new Chess();for(let i=0;i<Math.min(index,reviewMoves.length);i++){const m=reviewMoves[i];g.move({from:m.from,to:m.to,promotion:m.promotion||'q'})}return g}
 function renderReviewBoard(){const board=$('reviewBoard');if(!board||!reviewGame)return;const position=reviewPosition(reviewIndex);board.innerHTML='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq=String.fromCharCode(97+c)+(8-r),piece=position.get(sq),el=document.createElement('div');el.className='sq '+((r+c)%2?'dark':'light');el.innerHTML=(piece?'<span class="piece '+(piece.color==='w'?'white':'black')+'">'+PIECES[piece.color+piece.type]+'</span>':'');board.appendChild(el)}$('reviewMoveLabel').textContent=reviewIndex===0?'Posición inicial':'Jugada '+reviewIndex+' / '+reviewMoves.length;$('reviewExplanation').textContent=reviewIndex===0?'Posición inicial. Avanza para revisar cada decisión.':(reviewMoves[reviewIndex-1].color==='w'?'Blancas':'Negras')+' jugaron '+reviewMoves[reviewIndex-1].san+'.';const buttons=$('reviewMoveList')?.querySelectorAll('button');if(buttons)buttons.forEach((b,i)=>b.classList.toggle('active',i===reviewIndex))}
 function renderReviewMoveList(){const list=$('reviewMoveList');if(!list)return;list.innerHTML='<button class="move-item" onclick="reviewGoTo(0)">Posición inicial</button>'+reviewMoves.map((m,i)=>'<button class="move-item" onclick="reviewGoTo('+(i+1)+')">'+(m.color==='w'?(Math.floor(i/2)+1)+'. ':'')+m.san+'</button>').join('')}
@@ -835,6 +845,7 @@ async function analyzeReviewGame(){
   const shown=findings.slice(0,30);
   $('reviewFindings').innerHTML='<p><b>Revisión inicial completada.</b> Se han comparado '+work+' medias jugadas con Stockfish. '+findings.length+' decisiones tuvieron una alternativa principal distinta.</p>'+(shown.length?shown.map(f=>'<div class="turn" style="margin:8px 0"><b>Jugada '+f.ply+' · '+f.side+': '+f.played+'</b><p class="muted" style="margin:5px 0">El motor prefería '+f.best+'. Conviene revisar esta posición y las amenazas disponibles.</p><button class="soft" onclick="reviewGoTo('+f.ply+')">Ver posición</button></div>').join(''):'<p class="muted">No se han detectado diferencias con la primera recomendación del motor en las jugadas revisadas.</p>')+'<p class="muted">Importante: esta primera versión compara la jugada con la elección principal del motor; todavía no mide pérdida de ventaja en centipeones ni asigna etiquetas definitivas de error o imprecisión.</p>';
   $('reviewAnalysisStatus').textContent='Análisis terminado'+(reviewMoves.length>work?'. Por ahora se revisaron las primeras '+work+' medias jugadas.':'.');
+  if(reviewRecordId&&supabaseClient&&currentAuthUser){const {error:saveError}=await supabaseClient.from('player_games').update({analysis:{reviewed_ply_count:work,alternative_moves:findings},analyzed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',reviewRecordId).eq('user_id',currentAuthUser.id);if(saveError)console.warn('+MATE: no se pudo guardar el análisis',saveError);}
  }catch(error){$('reviewAnalysisStatus').textContent='No se pudo completar el análisis: '+error.message;$('reviewFindings').innerHTML='<p class="muted">El análisis se ha detenido. Puedes volver a intentarlo.</p>'}
  finally{reviewAnalyzing=false;btn.disabled=false;btn.textContent='↻ Repetir análisis con Stockfish'}
 }
