@@ -1,4 +1,4 @@
-const CACHE='plusmate-rating-xp-separation-v82';
+const CACHE='plusmate-game-review-v83';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
