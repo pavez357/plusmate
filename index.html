@@ -68,7 +68,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
 </style>
 </head>
 <body>
-<div class="build-watermark" aria-hidden="true">v0.82</div>
+<div class="build-watermark" aria-hidden="true">v0.83</div>
 <div class="app">
 <aside class="sidebar">
  <div class="brand brand-image" role="button" tabindex="0" aria-label="Volver a Inicio" onclick="showView('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showView('home')}"><img class="brand-logo-image" src="plusmate-web.webp?v=59" alt="Símbolo de caballo y dama"/></div>
@@ -78,6 +78,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
  <button data-view="lessons"><span class="ico">♖</span>Academia</button>
  <button data-view="puzzles"><span class="ico">♗</span>Desafíos</button>
  <button data-view="profile"><span class="ico">♘</span>Mi progreso</button>
+ <button data-view="review"><span class="ico">♜</span>Analizar partidas</button>
  <button data-view="community" id="communityNavBtn"><span class="ico">♙</span>Comunidad <span class="community-nav-badge" id="communityNavBadge" hidden>0</span></button>
  <button data-view="settings"><span class="ico">♕</span>Ajustes</button>
  </nav></div>
@@ -136,6 +137,23 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
   <div class="panel" style="margin-top:14px"><h3>HISTORIAL</h3><div class="feed" id="history">Aún no hay actividad registrada.</div><button class="soft" onclick="resetProgress()" style="margin-top:10px">Reiniciar progreso</button></div>
  </section>
 
+ <section class="view" id="review">
+  <div class="hero"><div><div class="eyebrow">ENTRENADOR PERSONAL</div><h2>REVISIÓN DE PARTIDAS</h2><p>Analiza partidas de +MATE o importa una partida PGN de Chess.com, Lichess, torneos u otros programas. Aprende de cada decisión.</p></div><span class="community-hero-piece">♞</span></div>
+  <div class="panel" style="margin-bottom:14px">
+   <h3>IMPORTAR PARTIDA</h3>
+   <p class="muted">Pega la notación PGN o selecciona un archivo .pgn. La partida se revisará en el mismo entrenador.</p>
+   <textarea id="reviewPgnInput" rows="7" placeholder='[Event "Mi partida"]&#10;[White "Jugador"]&#10;[Black "Rival"]&#10;&#10;1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 *' style="width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#0d1022;color:var(--text);font:12px/1.6 monospace;resize:vertical"></textarea>
+   <div class="controls"><label class="soft" for="reviewPgnFile" style="cursor:pointer">↑ Elegir archivo PGN</label><input id="reviewPgnFile" type="file" accept=".pgn,text/plain" style="display:none" onchange="readReviewPGNFile(this)"><button class="primary" type="button" onclick="loadReviewPGN()">Cargar partida</button><button class="soft" type="button" onclick="loadCurrentGameForReview()">Revisar partida actual</button></div>
+   <p id="reviewFeedback" class="muted" role="status" aria-live="polite">Aún no has cargado ninguna partida.</p>
+  </div>
+  <div id="reviewWorkspace" hidden>
+   <div class="dashboard-grid" style="align-items:start">
+    <div class="panel"><div class="section-head" style="margin-top:0"><h3>TABLERO DE REVISIÓN</h3><span class="pill" id="reviewMoveLabel">Posición inicial</span></div><div class="board" id="reviewBoard" aria-label="Tablero de revisión"></div><div class="controls"><button class="soft" onclick="reviewStep(-1)">← Anterior</button><button class="soft" onclick="reviewStep(1)">Siguiente →</button><button class="soft" onclick="reviewStep(0)">Inicio</button></div></div>
+    <div class="panel"><h3>ENTRENADOR +MATE</h3><p id="reviewExplanation">Carga una partida para comenzar.</p><div id="reviewMoveList" class="moves"></div><button class="primary" id="reviewAnalyzeBtn" type="button" onclick="analyzeReviewGame()" style="margin-top:12px;width:100%">✦ Analizar con Stockfish</button><p class="muted" id="reviewAnalysisStatus">El análisis compara cada decisión con la recomendación del motor. Las explicaciones didácticas se irán ampliando.</p></div>
+   </div>
+   <div class="panel" style="margin-top:14px"><h3>INFORME DE LA PARTIDA</h3><div id="reviewFindings"><p class="muted">Cuando termine el análisis aparecerán aquí los momentos importantes y qué conviene estudiar.</p></div></div>
+  </div>
+ </section>
  <section class="view" id="community">
   <div class="hero community-hero"><div><div class="eyebrow">JUGAMOS JUNTOS</div><h2>COMUNIDAD +MATE</h2><p>Encuentra jugadores, crea amistades y habla con ellos en privado. Solo tus amigos aceptados podrán escribirte.</p></div><span class="community-hero-piece">♟</span></div>
   <div class="panel community-gate" id="communityAuthGate" hidden><h3>INICIA SESIÓN PARA ENTRAR</h3><p>La comunidad está vinculada a tu cuenta +MATE. Inicia sesión para buscar jugadores y hablar con tus amigos.</p><button class="primary" type="button" onclick="showView('settings')">Ir a mi cuenta</button></div>
@@ -783,7 +801,45 @@ async function sendCommunityMessage(){
  await loadCommunityMessages();
 }
 
-function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('pageTitle').textContent=({home:'Panel de control',play:'Zona de juego',lessons:'Academia',puzzles:'Desafíos tácticos',profile:'Mi progreso',settings:'Ajustes',community:'Comunidad'})[v];if(v==='lessons')renderLessons();if(v==='puzzles')renderPuzzles();if(v==='profile')renderProgress();if(v==='community')loadCommunity();window.scrollTo({top:0,behavior:'smooth'})}
+
+let reviewGame=null,reviewMoves=[],reviewIndex=0,reviewSource='external',reviewAnalyzing=false;
+function reviewSetFeedback(message,error=false){const el=$('reviewFeedback');if(el){el.textContent=message;el.style.color=error?'#ff8b9b':'#8cecff'}}
+function readReviewPGNFile(input){const file=input.files&&input.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{$('reviewPgnInput').value=String(reader.result||'');reviewSetFeedback('Archivo cargado: '+file.name+'. Pulsa «Cargar partida».')};reader.onerror=()=>reviewSetFeedback('No se pudo leer el archivo.',true);reader.readAsText(file)}
+function loadReviewPGN(){
+ const pgn=$('reviewPgnInput').value.trim();if(!pgn){reviewSetFeedback('Pega una partida PGN o selecciona un archivo.',true);return}
+ try{const parsed=new Chess();const ok=parsed.load_pgn(pgn);if(ok===false)throw new Error('No se ha podido interpretar la notación PGN.');reviewMoves=parsed.history({verbose:true});if(!reviewMoves.length)throw new Error('El PGN no contiene movimientos reconocibles.');reviewGame=new Chess();reviewIndex=0;reviewSource='external';$('reviewWorkspace').hidden=false;renderReviewBoard();renderReviewMoveList();reviewSetFeedback('Partida importada correctamente: '+reviewMoves.length+' medias jugadas.');$('reviewFindings').innerHTML='<p class="muted">Partida cargada. Pulsa «Analizar con Stockfish» para revisar las decisiones.</p>'}
+ catch(error){reviewGame=null;reviewMoves=[];$('reviewWorkspace').hidden=true;reviewSetFeedback('PGN no válido: '+error.message,true)}
+}
+function loadCurrentGameForReview(){if(!game||!game.history().length){reviewSetFeedback('Todavía no hay movimientos en la partida actual.',true);return}try{const pgn=game.pgn();$('reviewPgnInput').value=pgn;loadReviewPGN();reviewSource='plusmate';reviewSetFeedback('Partida de +MATE preparada para revisión.')}catch(error){reviewSetFeedback('No se pudo preparar la partida: '+error.message,true)}}
+function reviewPosition(index){const g=new Chess();for(let i=0;i<Math.min(index,reviewMoves.length);i++){const m=reviewMoves[i];g.move({from:m.from,to:m.to,promotion:m.promotion||'q'})}return g}
+function renderReviewBoard(){const board=$('reviewBoard');if(!board||!reviewGame)return;const position=reviewPosition(reviewIndex);board.innerHTML='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq=String.fromCharCode(97+c)+(8-r),piece=position.get(sq),el=document.createElement('div');el.className='sq '+((r+c)%2?'dark':'light');el.innerHTML=(piece?'<span class="piece '+(piece.color==='w'?'white':'black')+'">'+PIECES[piece.color+piece.type]+'</span>':'');board.appendChild(el)}$('reviewMoveLabel').textContent=reviewIndex===0?'Posición inicial':'Jugada '+reviewIndex+' / '+reviewMoves.length;$('reviewExplanation').textContent=reviewIndex===0?'Posición inicial. Avanza para revisar cada decisión.':(reviewMoves[reviewIndex-1].color==='w'?'Blancas':'Negras')+' jugaron '+reviewMoves[reviewIndex-1].san+'.';const buttons=$('reviewMoveList')?.querySelectorAll('button');if(buttons)buttons.forEach((b,i)=>b.classList.toggle('active',i===reviewIndex))}
+function renderReviewMoveList(){const list=$('reviewMoveList');if(!list)return;list.innerHTML='<button class="move-item" onclick="reviewGoTo(0)">Posición inicial</button>'+reviewMoves.map((m,i)=>'<button class="move-item" onclick="reviewGoTo('+(i+1)+')">'+(m.color==='w'?(Math.floor(i/2)+1)+'. ':'')+m.san+'</button>').join('')}
+function reviewGoTo(index){reviewIndex=Math.max(0,Math.min(reviewMoves.length,index));renderReviewBoard()}
+function reviewStep(delta){reviewGoTo(delta===0?0:reviewIndex+delta)}
+async function analyzeReviewGame(){
+ if(!reviewGame||!reviewMoves.length||reviewAnalyzing)return;
+ reviewAnalyzing=true;const btn=$('reviewAnalyzeBtn');btn.disabled=true;btn.textContent='Analizando…';const findings=[];const work=Math.min(reviewMoves.length,80);let replay=new Chess();
+ $('reviewAnalysisStatus').textContent='Preparando el motor y revisando '+work+' medias jugadas…';
+ try{
+  await loadStockfish();
+  for(let i=0;i<work;i++){
+   const played=reviewMoves[i],fen=replay.fen();$('reviewAnalysisStatus').textContent='Analizando jugada '+(i+1)+' de '+work+'…';
+   const best=await requestStockfishMove(fen,'easy');
+   const actual=replay.move({from:played.from,to:played.to,promotion:played.promotion||'q'});
+   if(!actual)throw new Error('La jugada '+(i+1)+' no se pudo reproducir.');
+   if(best&&best!=='(none)'&&best.slice(0,4)!==(played.from+played.to)){
+    const bestFrom=best.slice(0,2),bestTo=best.slice(2,4);
+    findings.push({ply:i+1,side:played.color==='w'?'Blancas':'Negras',played:played.san,best:bestFrom+'–'+bestTo,fen,from:played.from,to:played.to});
+   }
+  }
+  const shown=findings.slice(0,30);
+  $('reviewFindings').innerHTML='<p><b>Revisión inicial completada.</b> Se han comparado '+work+' medias jugadas con Stockfish. '+findings.length+' decisiones tuvieron una alternativa principal distinta.</p>'+(shown.length?shown.map(f=>'<div class="turn" style="margin:8px 0"><b>Jugada '+f.ply+' · '+f.side+': '+f.played+'</b><p class="muted" style="margin:5px 0">El motor prefería '+f.best+'. Conviene revisar esta posición y las amenazas disponibles.</p><button class="soft" onclick="reviewGoTo('+f.ply+')">Ver posición</button></div>').join(''):'<p class="muted">No se han detectado diferencias con la primera recomendación del motor en las jugadas revisadas.</p>')+'<p class="muted">Importante: esta primera versión compara la jugada con la elección principal del motor; todavía no mide pérdida de ventaja en centipeones ni asigna etiquetas definitivas de error o imprecisión.</p>';
+  $('reviewAnalysisStatus').textContent='Análisis terminado'+(reviewMoves.length>work?'. Por ahora se revisaron las primeras '+work+' medias jugadas.':'.');
+ }catch(error){$('reviewAnalysisStatus').textContent='No se pudo completar el análisis: '+error.message;$('reviewFindings').innerHTML='<p class="muted">El análisis se ha detenido. Puedes volver a intentarlo.</p>'}
+ finally{reviewAnalyzing=false;btn.disabled=false;btn.textContent='↻ Repetir análisis con Stockfish'}
+}
+
+function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('pageTitle').textContent=({home:'Panel de control',play:'Zona de juego',lessons:'Academia',puzzles:'Desafíos tácticos',profile:'Mi progreso',settings:'Ajustes',community:'Comunidad',review:'Analizar partidas'})[v];if(v==='lessons')renderLessons();if(v==='puzzles')renderPuzzles();if(v==='profile')renderProgress();if(v==='community')loadCommunity();if(v==='review')renderReviewBoard();window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 function startTask(kind,item){gameResultRecorded=false;modeTask={kind,item};gameMode='task';human='w';flipped=false;undoUses=0;historyViewIndex=null;clockStarted=false;clockOn=false;clockExpired=false;clearInterval(clockTimer);seconds={w:600,b:600};updateClockDisplay();$('clockBtn').disabled=true;taskDone=false;attempts=0;firstTry=true;game=makeChess(item.fen==='start'?undefined:item.fen);if(item.uci&&item.uci.length>=4){const expectedPiece=game.get(item.uci.slice(0,2));if(expectedPiece&&game.turn()!==expectedPiece.color){const correctedFen=game.fen().split(' ');correctedFen[1]=expectedPiece.color;game=makeChess(correctedFen.join(' '));}}initialFen=game.fen();selected=null;legalTargets=[];lastMove=null;$('taskTitle').textContent=kind==='lesson'?'OBJETIVO DE LECCIÓN':'OBJETIVO DEL DESAFÍO';$('taskText').textContent=item.objective;$('feedback').textContent='Selecciona la pieza y realiza tu movimiento.';$('gameStatus').textContent=kind==='lesson'?'Lección':'Desafío';showView('play');renderBoard()}
 function renderLessons(){$('lessonCards').innerHTML=lessons.map((x,i)=>{const completed=data.lessons.includes(x.id),unlocked=i===0||data.lessons.includes(lessons[i-1].id);return `<article class="lesson-card ${unlocked?'':'locked'}"><div class="big">${x.icon}</div><span class="pill">${x.stage}</span><h3>${x.title}</h3><p>${x.desc}</p><span class="pill">${completed?'COMPLETADA':unlocked?'+100 XP':'BLOQUEADA · COMPLETA LA ANTERIOR'}</span><br><button class="primary" ${unlocked?'':'disabled'} onclick="startTask('lesson',lessons.find(x=>x.id==='${x.id}'))">${completed?'Repetir':unlocked?'Empezar lección':'Completa la anterior'}</button></article>`}).join('')}
