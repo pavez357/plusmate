@@ -68,7 +68,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
 </style>
 </head>
 <body>
-<div class="build-watermark" aria-hidden="true">v0.80</div>
+<div class="build-watermark" aria-hidden="true">v0.81</div>
 <div class="app">
 <aside class="sidebar">
  <div class="brand brand-image" role="button" tabindex="0" aria-label="Volver a Inicio" onclick="showView('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showView('home')}"><img class="brand-logo-image" src="plusmate-web.webp?v=59" alt="Símbolo de caballo y dama"/></div>
@@ -458,7 +458,7 @@ const lessons=[
  {id:'bishop',stage:'APERTURAS',icon:'♗',title:'La apertura italiana: desarrolla el alfil',desc:'Tras 1.e4 e5 2.Cf3 Cc6, activa el alfil por la diagonal hacia c4.',fen:'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3',uci:'f1c4',objective:'Mueve el alfil de f1 a c4.',why:'¡Correcto! El alfil se mueve en diagonal tantas casillas como tenga libres.'},
  {id:'rook',stage:'MOVIMIENTO DE LAS PIEZAS',icon:'♖',title:'Cómo se mueve la torre',desc:'Domina las filas y columnas.',fen:'rnbqkbnr/1ppppppp/8/p7/P7/8/1PPPPPPP/RNBQKBNR w KQkq - 0 2',uci:'a1a2',objective:'Mueve la torre de a1 a a2.',why:'¡Bien! La torre se desplaza en línea recta por filas y columnas.'},
  {id:'queenmove',stage:'MOVIMIENTO DE LAS PIEZAS',icon:'♕',title:'Cómo se mueve la dama',desc:'Combina los movimientos de torre y alfil.',fen:'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',uci:'d1h5',objective:'Mueve la dama de d1 a h5 por la diagonal.',why:'¡Correcto! La dama puede moverse en líneas rectas y diagonales.'},
- {id:'kingmove',stage:'MOVIMIENTO DE LAS PIEZAS',icon:'♔',title:'Cómo se mueve el rey',desc:'Aprende a mover y proteger la pieza más importante.',fen:'4k3/8/8/8/8/8/8/4K3 w - - 0 1',uci:'e1e2',objective:'Mueve el rey blanco de e1 a e2.',why:'¡Bien! El rey se mueve una casilla en cualquier dirección, siempre que no quede en jaque.'},
+ {id:'kingmove',stage:'MOVIMIENTO DE LAS PIEZAS',icon:'♔',title:'Cómo se mueve el rey',desc:'Aprende a mover y proteger la pieza más importante.',fen:'4k3/p7/8/8/8/8/8/4K3 w - - 0 1',uci:'e1e2',objective:'Mueve el rey blanco de e1 a e2.',why:'¡Bien! El rey se mueve una casilla en cualquier dirección, siempre que no quede en jaque.'},
  {id:'castle',stage:'REGLAS ESPECIALES',icon:'♔',title:'Enroque y seguridad del rey',desc:'Practica el movimiento especial del rey y la torre.',fen:'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1',uci:'e1g1',objective:'Realiza el enroque corto: mueve el rey de e1 a g1.',why:'¡Enroque realizado! El rey queda más protegido y la torre entra en juego.'},
  {id:'center',stage:'PRINCIPIOS DE APERTURA',icon:'♟',title:'Domina el centro',desc:'Prepara una ruptura central después de desarrollar tus piezas.',fen:'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4',uci:'d2d4',objective:'Avanza el peón de d2 a d4 para luchar por el centro.',why:'¡Muy bien! El avance d4 desafía el centro rival y abre líneas para tus piezas.'},
  {id:'capture',stage:'TÁCTICA INICIAL',icon:'⚔',title:'Gana material',desc:'Aprende a reconocer y capturar una pieza indefensa.',fen:'7k/4q3/8/8/8/8/8/K3R3 w - - 0 1',uci:'e1e7',objective:'Captura la dama negra de e7 con tu torre.',why:'¡Has detectado una dama sin protección y has ganado material!'},
