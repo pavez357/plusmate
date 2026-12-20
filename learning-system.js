@@ -146,7 +146,7 @@ window.__plusmateOriginalStartTask=originalStartTask;
 window.startTask=function(kind,item){
  originalStartTask(kind,item);
  const prompt=learningPrompt(kind,item);
- const c=lessons[item.id];
+ const c=lessonContent[item.id];
  if(document.getElementById('taskText'))document.getElementById('taskText').textContent=(c?'PRÁCTICA GUIADA · ':'RETO DE ENTRENAMIENTO · ')+item.objective+'\n\n'+prompt;
  if(document.getElementById('feedback'))document.getElementById('feedback').textContent='No busques solo la jugada. Explica mentalmente qué amenaza, captura o plan estás viendo.';
 };
