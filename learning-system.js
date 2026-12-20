@@ -90,10 +90,10 @@ function learningPrompt(kind,item){
 }
 function renderWeekly(){
  const host=document.getElementById('weeklyCards');if(!host)return;
- const completedPuzzles=mergedPuzzles(),day=window.weeklyDayNumber(),done=weeklyChallenges.filter(x=>completedPuzzles.includes(x.id)).length;
+ const completedPuzzles=mergedPuzzles(),completedWeekly=new Set([...(data.weeklyDone||[]),...completedPuzzles]),day=window.weeklyDayNumber(),done=weeklyChallenges.filter(x=>completedWeekly.has(x.id)).length;
  document.getElementById('weeklyCount').textContent=done+'/7 DÍAS';
  host.innerHTML=weeklyChallenges.map((x,i)=>{
-  const completed=completedPuzzles.includes(x.id),available=i+1<=day&&!completed,skill=weeklySkills[x.id]||'tactics';
+  const completed=completedWeekly.has(x.id),available=i+1<=day&&!completed,skill=weeklySkills[x.id]||'tactics';
   return '<article class="week-day '+(completed?'done':i+1===day?'current':'')+'"><small>'+esc(x.day)+' · '+esc(skillNames[skill])+(completed?' · COMPLETADO':i+1>day?' · BLOQUEADO':'')+'</small><b>'+esc(x.icon)+' '+esc(x.title)+'</b><span class="muted">'+esc(x.desc)+'</span><p class="week-thinking">'+esc(learningPrompt('weekly',x).replace('PIENSA ANTES DE MOVER\n',''))+'</p><button class="'+(available?'primary':'soft')+'" '+(available?'':'disabled')+' onclick="startTask(\'weekly\',weeklyChallenges['+i+'])">'+(completed?'Completado':available?'Entrenar este concepto':'Disponible en su día')+'</button></article>';
  }).join('');
  if(done===7&&!data.weeklyBonus){data.weeklyBonus=true;addXP(205,'Semana de entrenamiento completada')}
