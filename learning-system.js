@@ -101,7 +101,7 @@ function renderPuzzles(){
  const today=window.dateStamp(),daily=puzzles[Math.floor(new Date(today+'T00:00:00').getTime()/86400000)%puzzles.length],dailyDone=data.dailyDone===today;
  document.getElementById('dailyChallenge').innerHTML='<div class="daily-label">⚡ ENTRENAMIENTO DE HOY · TÁCTICA</div><h3 class="daily-title">PROBLEMA DIARIO · '+esc(daily.icon)+' '+esc(daily.title)+'</h3><p class="daily-desc">'+esc(daily.desc)+'</p><div class="learning-think"><b>Rutina de pensamiento</b><p>Busca jaques, capturas y amenazas. Después calcula la respuesta más fuerte del rival antes de elegir.</p></div><div class="daily-action"><button class="primary" '+(dailyDone?'disabled':'')+' onclick="startTask(\'daily\',puzzles.find(x=>x.id===\''+daily.id+'\'))">'+(dailyDone?'✓ Problema completado':'▶ Resolver pensando')+'</button><span class="daily-reward">'+(dailyDone?'RESUELTO HOY · VUELVE MAÑANA':'+40 XP · +10 XP EXTRA SI ACIERTAS A LA PRIMERA')+'</span></div>';
  renderWeekly();
- document.getElementById('puzzleCards').innerHTML=window.puzzles.map(x=>{
+ document.getElementById('puzzleCards').innerHTML=puzzles.map(x=>{
   const skill=puzzleSkills[x.id]||'tactics',complete=mergedPuzzles().includes(x.id);
   return '<article class="lesson-card"><div class="big">'+esc(x.icon)+'</div><span class="pill">'+esc(skillNames[skill])+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.desc)+'</p><div class="learning-card-key">'+esc(learningPrompt('puzzle',x).replace('PIENSA ANTES DE MOVER\n',''))+'</div><span class="pill">'+(complete?'PRACTICADO':'PRÁCTICA TÁCTICA')+'</span><br><button class="primary" onclick="startTask(\'puzzle\',puzzles.find(x=>x.id===\''+x.id+'\'))">'+(complete?'Volver a practicar':'Resolver y razonar')+'</button></article>';
  }).join('');
@@ -158,5 +158,5 @@ const originalRenderAuthState=window.renderAuthState;
 if(originalRenderAuthState)window.renderAuthState=function(user){originalRenderAuthState(user);cloudLoadFor='';cloudLearning=null;if(user)loadCloudLearning();else{cloudLearning=null;renderCompetencyPanel()}};
 window.renderLessons=renderLessons;window.renderPuzzles=renderPuzzles;window.renderWeekly=renderWeekly;
 document.addEventListener('DOMContentLoaded',()=>{ensureLearningModal();renderCompetencyPanel()});
-window.addEventListener('load',()=>{ensureLearningModal();renderLessons();renderPuzzles();if(window.currentAuthUser)loadCloudLearning()});
+window.addEventListener('load',()=>{ensureLearningModal();renderLessons();renderPuzzles();if(currentAuthUser)loadCloudLearning()});
 })();
