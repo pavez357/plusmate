@@ -157,7 +157,7 @@ window.validateTask=function(move){
 };
 const originalRenderAuthState=window.renderAuthState;
 if(originalRenderAuthState)window.renderAuthState=function(user){originalRenderAuthState(user);cloudLoadFor='';cloudLearning=null;if(user)loadCloudLearning();else{cloudLearning=null;renderCompetencyPanel()}};
-window.renderLessons=renderLessons;window.renderPuzzles=renderPuzzles;window.renderWeekly=renderWeekly;
+window.openLearningLesson=openLearningLesson;window.closeLearningLesson=closeLearningLesson;window.renderLessons=renderLessons;window.renderPuzzles=renderPuzzles;window.renderWeekly=renderWeekly;
 document.addEventListener('DOMContentLoaded',()=>{ensureLearningModal();renderCompetencyPanel()});
 window.addEventListener('load',()=>{ensureLearningModal();renderLessons();renderPuzzles();if(currentAuthUser)loadCloudLearning()});
 })();
