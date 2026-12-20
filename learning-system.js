@@ -30,6 +30,12 @@ const lessonContent={
  promotion:{skill:'endgames',stage:'solid',learn:'Cuando un peón alcanza la última fila se transforma en dama, torre, alfil o caballo. La dama es la elección habitual, pero no siempre la mejor: a veces promocionar a caballo da jaque o evita tablas.',key:'La promoción es una decisión táctica: elige la pieza que resuelve la posición, no siempre la dama.',example:'Antes de coronar, calcula si la nueva pieza da jaque, permite mate o provoca ahogado.',think:'¿Qué pieza da el mejor resultado en esta posición y qué respuesta tiene el rival?',check:['Conozco las cuatro promociones.','Sé que promocionar a caballo puede ser decisivo.']}
 };
 const puzzleSkills={mate1:'tactics',queen:'piece-safety','bishop-prize':'piece-safety','rook-prize':'piece-safety'};
+const guidedSequences={
+ first:[{side:'w',uci:'e2e4'},{side:'b',uci:'e7e5'},{side:'w',uci:'g1f3'}],
+ develop:[{side:'w',uci:'g1f3'},{side:'b',uci:'d7d5'},{side:'w',uci:'d2d4'}],
+ bishop:[{side:'w',uci:'f1c4'},{side:'b',uci:'g8f6'},{side:'w',uci:'d2d3'}],
+ center:[{side:'w',uci:'d2d4'},{side:'b',uci:'e5d4'},{side:'w',uci:'f3d4'}]
+};
 const weeklySkills={'week1-center':'openings','week1-knight':'openings','week1-bishop':'openings','week1-castle':'piece-safety','week1-break':'openings','week1-tactic':'piece-safety','week1-checkmate':'tactics'};
 let cloudLearning=null,cloudLoadFor='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -144,16 +150,48 @@ const originalStartTask=window.startTask;
 const originalValidateTask=window.validateTask;
 window.__plusmateOriginalStartTask=originalStartTask;
 window.startTask=function(kind,item){
+ if(typeof originalStartTask!=='function'||!item){console.error('+MATE: no se pudo iniciar la actividad',kind,item);return}
  originalStartTask(kind,item);
- const prompt=learningPrompt(kind,item);
- const c=lessonContent[item.id];
- if(document.getElementById('taskText'))document.getElementById('taskText').textContent=(c?'PRÁCTICA GUIADA · ':'RETO DE ENTRENAMIENTO · ')+item.objective+'\n\n'+prompt;
+ const prompt=learningPrompt(kind,item),c=lessonContent[item.id],sequence=guidedSequences[item.id];
+ if(sequence&&modeTask){modeTask.guidedSequence=sequence;modeTask.guidedIndex=0}
+ if(document.getElementById('taskText'))document.getElementById('taskText').textContent=(c?'PRÁCTICA GUIADA · ':'RETO DE ENTRENAMIENTO · ')+item.objective+'\n\n'+prompt+(sequence?'\n\nLa práctica tiene '+sequence.filter(step=>step.side==='w').length+' decisiones. El rival responderá automáticamente.':'');
  if(document.getElementById('feedback'))document.getElementById('feedback').textContent='No busques solo la jugada. Explica mentalmente qué amenaza, captura o plan estás viendo.';
 };
+function sequenceError(message){
+ if(typeof game!=='undefined'&&game)game.undo();
+ lastMove=null;selected=null;legalTargets=[];firstTry=false;attempts++;data.attempts++;data.streak=0;
+ save();renderBoard();
+ const feedback=document.getElementById('feedback');if(feedback)feedback.textContent=message;
+}
 window.validateTask=function(move){
- const kind=modeTask?.kind,item=modeTask?.item;
- originalValidateTask(move);
- if(taskDone&&item&&kind)recordLearningSuccess(kind,item);
+ const task=modeTask,kind=task?.kind,item=task?.item;
+ if(!task||!item||!task.guidedSequence){originalValidateTask(move);if(taskDone&&item&&kind)recordLearningSuccess(kind,item);return}
+ const steps=task.guidedSequence,index=task.guidedIndex||0,expected=steps[index],played=move.from+move.to+(move.promotion||'');
+ if(!expected||expected.side!=='w'){sequenceError('Se ha desajustado la secuencia de práctica. Reinicia la actividad para continuar.');return}
+ if(played!==expected.uci){sequenceError('Esa jugada no sigue el plan de este ejercicio. La posición se ha restaurado. Revisa las amenazas y vuelve a intentarlo.');return}
+ task.guidedIndex=index+1;
+ attempts++;data.attempts++;
+ while(task.guidedIndex<steps.length&&steps[task.guidedIndex].side==='b'){
+  const answer=steps[task.guidedIndex].uci;
+  let reply=null;
+  try{reply=game.move({from:answer.slice(0,2),to:answer.slice(2,4),promotion:answer.length>4?answer[4]:'q'})}catch(error){reply=null}
+  if(!reply){console.error('+MATE: respuesta de secuencia ilegal',item.id,answer,game.fen());sequenceError('No se pudo ejecutar la respuesta prevista del rival. Reinicia esta práctica.');return}
+  lastMove={from:reply.from,to:reply.to};task.guidedIndex++;
+ }
+ if(task.guidedIndex>=steps.length){
+  const originalUci=item.uci;item.uci=expected.uci;
+  originalValidateTask(move);
+  item.uci=originalUci;
+  if(taskDone&&item&&kind)recordLearningSuccess(kind,item);
+  return;
+ }
+ save();
+ renderBoard();
+ const nextNumber=steps.slice(0,task.guidedIndex).filter(step=>step.side==='w').length+1;
+ const taskText=document.getElementById('taskText');
+ if(taskText)taskText.textContent='PASO '+nextNumber+' · '+item.objective+'\n\nHas encontrado la primera idea. Ahora analiza la nueva posición y decide qué hacer.';
+ const feedback=document.getElementById('feedback');
+ if(feedback)feedback.textContent='Buena decisión. El rival ha respondido; vuelve a calcular antes de mover.';
 };
 const originalRenderAuthState=window.renderAuthState;
 if(originalRenderAuthState)window.renderAuthState=function(user){originalRenderAuthState(user);cloudLoadFor='';cloudLearning=null;if(user)loadCloudLearning();else{cloudLearning=null;renderCompetencyPanel()}};
