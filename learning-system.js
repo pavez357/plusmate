@@ -100,7 +100,167 @@ function openLearningLesson(id){
  document.getElementById('learningModal').hidden=false;document.body.classList.add('learning-modal-open');
 }
 function closeLearningLesson(){const modal=document.getElementById('learningModal');if(modal)modal.hidden=true;document.body.classList.remove('learning-modal-open')}
-function beginLearningPractice(id){closeLearningLesson();const item=lessons.find(x=>x.id===id);if(item)window.startTask('lesson',item)}
+const openingLessonIds=new Set(['spanish','sicilian','french','caro']);
+function beginLearningPractice(id){
+ closeLearningLesson();
+ const item=lessons.find(x=>x.id===id);if(!item)return;
+ if(openingLessonIds.has(id)){showOpeningColorPicker(id);return}
+ window.startTask('lesson',item);
+}
+function injectOpeningStyles(){
+ if(document.getElementById('openingCoachStyles'))return;
+ const style=document.createElement('style');style.id='openingCoachStyles';
+ style.textContent='.opening-coach-modal{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,5,16,.9);backdrop-filter:blur(9px)}.opening-coach-card{width:min(100%,440px);padding:22px;border:1px solid #8061c8;border-radius:20px;background:linear-gradient(145deg,#17132b,#0d1328);box-shadow:0 20px 70px #0009;color:#f5f0ff}.opening-coach-card h2{margin:4px 0 10px}.opening-coach-card p{color:#c9c1df;line-height:1.55}.opening-coach-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.opening-coach-actions button,.opening-coach-close{min-height:46px}.opening-coach-kicker{color:#bca2ff;font-size:11px;font-weight:800;letter-spacing:1.2px}.opening-coach-note{font-size:12px;color:#a9a0c4}.opening-coach-summary-list{display:grid;gap:8px;margin:14px 0}.opening-coach-summary-item{padding:10px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff08;font-size:13px}.opening-coach-summary-item b{display:block;color:#d9caff;margin-bottom:3px}.opening-coach-stop{width:100%;margin:0 0 12px;min-height:44px;border:1px solid #bca2ff!important;color:#fff!important;background:linear-gradient(110deg,#5b35a4,#315b9a)!important;font-weight:800}.opening-coach-rating{font-weight:900;color:#d7c2ff}.opening-coach-modal[hidden]{display:none!important}';
+ document.head.appendChild(style);
+}
+function showOpeningColorPicker(id){
+ injectOpeningStyles();
+ const item=lessons.find(x=>x.id===id),modal=document.createElement('div');
+ modal.className='opening-coach-modal';modal.id='openingColorPicker';
+ const card=document.createElement('div');card.className='opening-coach-card';
+ card.innerHTML='<div class="opening-coach-kicker">APERTURA · ENTRENAMIENTO LIBRE</div><h2>'+esc(item.title)+'</h2><p>Empiezas desde la posición inicial. Tú eliges cada jugada y Stockfish responde. Después de cada movimiento recibirás una valoración y una explicación.</p><div class="opening-coach-actions"><button type="button" class="primary" data-side="w">Jugar con blancas</button><button type="button" class="primary" data-side="b">Jugar con negras</button></div><p class="opening-coach-note">No hay una secuencia obligatoria. Puedes explorar tus propias decisiones.</p>';
+ modal.appendChild(card);modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
+ card.querySelectorAll('[data-side]').forEach(btn=>btn.addEventListener('click',()=>{const side=btn.dataset.side;modal.remove();startOpeningCoach(id,side)}));
+ document.body.appendChild(modal);
+}
+function ensureOpeningCoachUi(){
+ injectOpeningStyles();
+ let button=document.getElementById('openingCoachStop');
+ if(!button){
+  button=document.createElement('button');button.type='button';button.id='openingCoachStop';button.className='opening-coach-stop';button.textContent='■ Terminar práctica y ver resumen';button.hidden=true;
+  const returnBtn=document.getElementById('taskReturnBtn');
+  if(returnBtn)returnBtn.insertAdjacentElement('afterend',button);
+  button.addEventListener('click',()=>finishOpeningCoach());
+ }
+ button.hidden=false;
+}
+function startOpeningCoach(id,side){
+ const base=lessons.find(x=>x.id===id);if(!base)return;
+ const item={...base,fen:'start',uci:'',objective:'Juega libremente esta apertura desde la posición inicial. Stockfish responderá y el entrenador valorará cada decisión.',why:'Sesión de apertura finalizada.'};
+ window.startTask('lesson',item);
+ if(!modeTask)return;
+ modeTask.guidedSequence=null;
+ const c=lessonContent[id];
+ modeTask.openingCoach={id,side,thinking:false,records:[],beforeFen:null,finished:false,title:base.title,concept:c?.key||'Desarrolla tus piezas, lucha por el centro y mantén seguro al rey.'};
+ human=side;flipped=side==='b';taskDone=false;gameMode='task';
+ ensureOpeningCoachUi();renderBoard();
+ document.getElementById('taskTitle').textContent='ENTRENAMIENTO DE APERTURA';
+ document.getElementById('taskText').textContent='Juega desde la posición inicial. '+modeColorName(side)+' mueven primero. Stockfish analizará tus decisiones y responderá automáticamente.\\n\\nIDEA CLAVE · '+modeTask.openingCoach.concept;
+ document.getElementById('feedback').textContent=side==='w'?'Tu turno. Elige una jugada que desarrolle tus piezas y luche por el centro.':'Stockfish prepara la primera jugada con blancas…';
+ if(side==='b')openingEngineStarts(modeTask);
+}
+function modeColorName(side){return side==='w'?'Las blancas':'Las negras'}
+function requestOpeningAnalysis(fen){
+ return loadStockfish().then(()=>new Promise((resolve,reject)=>{
+  const start=()=>{
+   stockfishBusy=true;const id=++engineRequestId;let latest=null;
+   window.xmateInfoHandler=(responseId,line)=>{
+    if(responseId!==id)return;
+    const match=line.match(/\bdepth\s+(\d+).*?\bscore\s+(cp|mate)\s+(-?\d+)/);
+    if(!match)return;
+    const raw=Number(match[3]),cp=match[2]==='mate'?(raw>0?20000:-20000):raw;
+    latest={depth:Number(match[1]),scoreCp:cp,mate:match[2]==='mate'?raw:null};
+   };
+   window.xmateBestMoveHandler=(responseId,uci)=>{
+    if(responseId!==id)return;
+    stockfishBusy=false;window.xmateBestMoveHandler=null;window.xmateInfoHandler=null;
+    resolve({bestmove:uci,scoreCp:latest?.scoreCp??null,mate:latest?.mate??null,depth:latest?.depth??0});
+    const next=stockfishQueue.shift();if(next)next();
+   };
+   stockfishWorker.postMessage('setoption name Skill Level value 20');
+   stockfishWorker.postMessage('position fen '+fen);
+   stockfishWorker.postMessage('go movetime 650');
+  };
+  if(stockfishBusy)stockfishQueue.push(start);else start();
+ }));
+}
+function uciToSan(fen,uci){
+ if(!uci||uci==='(none)')return '';
+ try{const probe=new Chess(fen),m=probe.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci.length>4?uci[4]:'q'});return m?.san||''}catch(e){return ''}
+}
+function openingRating(loss){
+ if(loss<=18)return {label:'MUY BUENA',color:'good',reason:'Has encontrado una continuación muy cercana a la mejor opción del motor.'};
+ if(loss<=55)return {label:'BUENA JUGADA',color:'good',reason:'Tu jugada mantiene prácticamente la evaluación de la posición.'};
+ if(loss<=110)return {label:'IMPRECISIÓN',color:'warn',reason:'La posición sigue siendo jugable, pero has cedido parte de tu ventaja o has permitido más actividad al rival.'};
+ if(loss<=230)return {label:'ERROR',color:'bad',reason:'Había una alternativa claramente más precisa. Revisa las amenazas y la seguridad de tus piezas.'};
+ return {label:'ERROR GRAVE',color:'bad',reason:'La jugada cambia mucho la evaluación. Probablemente has permitido una amenaza, una pérdida de material o un problema serio para tu rey.'};
+}
+async function openingEngineStarts(task){
+ const coach=task?.openingCoach;if(!coach)return;
+ coach.thinking=true;
+ try{
+  const result=await requestOpeningAnalysis(game.fen());
+  if(modeTask!==task||coach.finished)return;
+  if(!result.bestmove||result.bestmove==='(none)')throw new Error('Stockfish no ha encontrado una jugada inicial.');
+  const move=game.move({from:result.bestmove.slice(0,2),to:result.bestmove.slice(2,4),promotion:result.bestmove[4]||'q'});
+  if(!move)throw new Error('Stockfish devolvió una jugada inicial no válida.');
+  lastMove={from:move.from,to:move.to};coach.thinking=false;renderBoard();
+  document.getElementById('feedback').textContent='Stockfish abre con '+move.san+'. Ahora juegas con negras. Piensa qué respuesta disputa el centro y desarrolla tus piezas.';
+  document.getElementById('taskText').textContent='TU TURNO · NEGRAS\\n\\n'+coach.concept+'\\n\\nCada decisión será analizada por Stockfish. La valoración es orientativa y puede variar con la profundidad de búsqueda.';
+ }catch(error){coach.thinking=false;document.getElementById('feedback').textContent='No se ha podido iniciar el entrenador: '+error.message}
+}
+async function openingCoachAfterMove(move,task){
+ const coach=task?.openingCoach;if(!coach||coach.thinking||coach.finished)return;
+ coach.thinking=true;
+ const beforeFen=coach.beforeFen,afterFen=game.fen(),playedSan=move.san,playedUci=move.from+move.to+(move.promotion||'');
+ document.getElementById('feedback').textContent='Stockfish está comparando tu jugada con la mejor alternativa…';
+ document.getElementById('taskText').textContent='ANALIZANDO TU DECISIÓN\\n\\nEl motor compara la posición anterior y la posición resultante. No se te penaliza por explorar; el objetivo es entender las consecuencias.';
+ try{
+  const before=await requestOpeningAnalysis(beforeFen);
+  const after=await requestOpeningAnalysis(afterFen);
+  if(modeTask!==task||coach.finished)return;
+  const bestSan=uciToSan(beforeFen,before.bestmove);
+  let rating;
+  if(game.isCheckmate()&&game.turn()!==coach.side)rating={label:'JUGADA DECISIVA',color:'good',reason:'Has conseguido dar jaque mate.'};
+  else if(before.scoreCp===null||after.scoreCp===null)rating={label:'SIN EVALUACIÓN',color:'warn',reason:'El motor no ha devuelto una evaluación completa. No voy a inventar una nota para esta jugada.'};
+  else rating=openingRating(Math.max(0,before.scoreCp+after.scoreCp));
+  const loss=before.scoreCp===null||after.scoreCp===null?null:Math.max(0,before.scoreCp+after.scoreCp);
+  const record={san:playedSan,rating:rating.label,loss,bestSan,reason:rating.reason};
+  coach.records.push(record);
+  let detail=rating.reason;
+  if(bestSan&&bestSan!==playedSan)detail+=' La alternativa preferida por Stockfish era '+bestSan+'.';
+  else if(bestSan)detail+=' Coincide con la primera opción del motor ('+bestSan+').';
+  if(loss!==null)detail+=' Pérdida estimada: '+Math.round(loss)+' centipeones.';
+  document.getElementById('feedback').textContent=rating.label+' · '+detail;
+  if(game.isGameOver()){coach.thinking=false;finishOpeningCoach();return}
+  const replyUci=after.bestmove;
+  if(!replyUci||replyUci==='(none)')throw new Error('Stockfish no ha encontrado respuesta.');
+  const reply=game.move({from:replyUci.slice(0,2),to:replyUci.slice(2,4),promotion:replyUci[4]||'q'});
+  if(!reply)throw new Error('Stockfish devolvió una respuesta no válida.');
+  lastMove={from:reply.from,to:reply.to};coach.thinking=false;renderBoard();
+  const number=coach.records.length;
+  document.getElementById('taskText').textContent='MOVIMIENTO '+number+' · '+rating.label+'\\n\\nTu jugada: '+playedSan+'\\nMejor alternativa del motor: '+(bestSan||'No disponible')+'\\n\\n'+detail+'\\n\\nIDEA DE LA APERTURA · '+coach.concept;
+  if(game.isGameOver())finishOpeningCoach();
+  else document.getElementById('feedback').textContent=rating.label+'. Stockfish responde con '+reply.san+'. Ahora vuelve a pensar.';
+ }catch(error){
+  coach.thinking=false;
+  document.getElementById('feedback').textContent='No se ha podido completar el análisis: '+error.message+'. Puedes terminar la sesión y revisar el resumen parcial.';
+ }
+}
+function finishOpeningCoach(){
+ const task=modeTask,coach=task?.openingCoach;if(!coach||coach.finished)return;
+ coach.finished=true;coach.thinking=false;
+ const records=coach.records||[],counts={};
+ records.forEach(r=>counts[r.rating]=(counts[r.rating]||0)+1);
+ modeTask=null;taskDone=true;gameMode='ai';human=coach.side;
+ const stop=document.getElementById('openingCoachStop');if(stop)stop.hidden=true;
+ const modal=document.createElement('div');modal.className='opening-coach-modal';modal.id='openingCoachSummary';
+ const card=document.createElement('div');card.className='opening-coach-card';
+ const kicker=document.createElement('div');kicker.className='opening-coach-kicker';kicker.textContent='RESUMEN DE ENTRENAMIENTO';
+ const heading=document.createElement('h2');heading.textContent=coach.title;
+ const intro=document.createElement('p');intro.textContent='Has realizado '+records.length+' movimiento(s) analizado(s). La evaluación de Stockfish es orientativa y depende de la profundidad de búsqueda.';
+ const stats=document.createElement('div');stats.className='opening-coach-summary-list';
+ const labels=['MUY BUENA','BUENA JUGADA','IMPRECISIÓN','ERROR','ERROR GRAVE','SIN EVALUACIÓN','JUGADA DECISIVA'];
+ labels.forEach(label=>{if(counts[label]){const item=document.createElement('div');item.className='opening-coach-summary-item';const b=document.createElement('b');b.textContent=label+' · '+counts[label];item.appendChild(b);stats.appendChild(item)}});
+ const recent=document.createElement('div');recent.className='opening-coach-summary-list';
+ records.slice(-5).reverse().forEach(r=>{const item=document.createElement('div');item.className='opening-coach-summary-item';const b=document.createElement('b');b.textContent=r.san+' · '+r.rating;const p=document.createElement('span');p.textContent=r.reason+(r.bestSan&&r.bestSan!==r.san?' Alternativa: '+r.bestSan+'.':'');item.append(b,p);recent.appendChild(item)});
+ const close=document.createElement('button');close.type='button';close.className='primary opening-coach-close';close.textContent='Volver a la academia';close.addEventListener('click',()=>{modal.remove();const stopBtn=document.getElementById('openingCoachStop');if(stopBtn)stopBtn.hidden=true;showView('lessons')});
+ card.append(kicker,heading,intro,stats);
+ if(records.length){const sub=document.createElement('h3');sub.textContent='Últimas decisiones';card.append(sub,recent)}
+ card.appendChild(close);modal.appendChild(card);document.body.appendChild(modal);
+}
+window.closeOpeningCoachSummary=()=>{const modal=document.getElementById('openingCoachSummary');if(modal)modal.remove();showView('lessons')};
+
 function learningPrompt(kind,item){
  const c=lessonContent[item.id];if(c)return 'PIENSA ANTES DE MOVER\n'+c.think;
  const skill=(kind==='weekly'?weeklySkills[item.id]:puzzleSkills[item.id])||'tactics';
@@ -163,6 +323,26 @@ function recordLearningSuccess(kind,item){
  saveCloudLearning(kind,item,skill);
  renderCompetencyPanel();
 }
+const originalMakeMove=window.makeMove;
+const originalClickSquare=window.clickSquare;
+const originalReturnFromTask=window.returnFromTask;
+window.makeMove=function(from,to,promotion){
+ if(modeTask?.openingCoach)modeTask.openingCoach.beforeFen=game.fen();
+ return originalMakeMove(from,to,promotion);
+};
+window.clickSquare=function(square){
+ const coach=modeTask?.openingCoach;
+ if(coach&&(coach.thinking||game.turn()!==coach.side)){
+  const feedback=document.getElementById('feedback');
+  if(feedback)feedback.textContent=coach.thinking?'Espera: Stockfish está analizando la jugada.':'Ahora mueve '+modeColorName(coach.side).toLowerCase()+'.';
+  return;
+ }
+ return originalClickSquare(square);
+};
+window.returnFromTask=function(){
+ if(modeTask?.openingCoach){finishOpeningCoach();return}
+ if(typeof originalReturnFromTask==='function')originalReturnFromTask();
+};
 const originalStartTask=window.startTask;
 const originalValidateTask=window.validateTask;
 window.__plusmateOriginalStartTask=originalStartTask;
@@ -221,6 +401,7 @@ function sequenceError(message,reason){
 }
 window.validateTask=function(move){
  const task=modeTask,kind=task?.kind,item=task?.item;
+ if(task?.openingCoach){openingCoachAfterMove(move,task);return}
  if(!task||!item||!task.guidedSequence){
   const expected=task?.item?.uci,played=move.from+move.to+(move.promotion||'');
   originalValidateTask(move);
