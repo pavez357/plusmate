@@ -64,7 +64,7 @@ function ensureLearningModal(){
  modal.addEventListener('click',e=>{if(e.target===modal)closeLearningLesson()});document.body.appendChild(modal);
 }
 function openLearningLesson(id){
- const c=lessonContent[id],item=window.lessons.find(x=>x.id===id);if(!c||!item)return;
+ const c=lessonContent[id],item=lessons.find(x=>x.id===id);if(!c||!item)return;
  ensureLearningModal();const stage=curriculum.find(x=>x.id===c.stage);
  document.getElementById('learningModalStage').textContent=(stage?stage.range+' Elo orientativo · ':'')+skillNames[c.skill];
  document.getElementById('learningModalTitle').textContent=item.title;
@@ -77,7 +77,7 @@ function openLearningLesson(id){
  document.getElementById('learningModal').hidden=false;document.body.classList.add('learning-modal-open');
 }
 function closeLearningLesson(){const modal=document.getElementById('learningModal');if(modal)modal.hidden=true;document.body.classList.remove('learning-modal-open')}
-function beginLearningPractice(id){closeLearningLesson();const item=window.lessons.find(x=>x.id===id);if(item)window.__plusmateOriginalStartTask('lesson',item)}
+function beginLearningPractice(id){closeLearningLesson();const item=lessons.find(x=>x.id===id);if(item)window.__plusmateOriginalStartTask('lesson',item)}
 function learningPrompt(kind,item){
  const c=lessonContent[item.id];if(c)return 'PIENSA ANTES DE MOVER\n'+c.think;
  const skill=(kind==='weekly'?weeklySkills[item.id]:puzzleSkills[item.id])||'tactics';
@@ -98,7 +98,7 @@ function renderWeekly(){
  }).join('');
 }
 function renderPuzzles(){
- const today=window.dateStamp(),daily=puzzles[Math.floor(new Date(today+'T00:00:00').getTime()/86400000)%window.puzzles.length],dailyDone=data.dailyDone===today;
+ const today=window.dateStamp(),daily=puzzles[Math.floor(new Date(today+'T00:00:00').getTime()/86400000)%puzzles.length],dailyDone=data.dailyDone===today;
  document.getElementById('dailyChallenge').innerHTML='<div class="daily-label">⚡ ENTRENAMIENTO DE HOY · TÁCTICA</div><h3 class="daily-title">PROBLEMA DIARIO · '+esc(daily.icon)+' '+esc(daily.title)+'</h3><p class="daily-desc">'+esc(daily.desc)+'</p><div class="learning-think"><b>Rutina de pensamiento</b><p>Busca jaques, capturas y amenazas. Después calcula la respuesta más fuerte del rival antes de elegir.</p></div><div class="daily-action"><button class="primary" '+(dailyDone?'disabled':'')+' onclick="startTask(\'daily\',puzzles.find(x=>x.id===\''+daily.id+'\'))">'+(dailyDone?'✓ Problema completado':'▶ Resolver pensando')+'</button><span class="daily-reward">'+(dailyDone?'RESUELTO HOY · VUELVE MAÑANA':'+40 XP · +10 XP EXTRA SI ACIERTAS A LA PRIMERA')+'</span></div>';
  renderWeekly();
  document.getElementById('puzzleCards').innerHTML=window.puzzles.map(x=>{
@@ -108,7 +108,7 @@ function renderPuzzles(){
 }
 async function loadCloudLearning(){
  if(!supabaseClient||!currentAuthUser)return;
- const uid=window.currentAuthUser.id;if(cloudLoadFor===uid)return;cloudLoadFor=uid;
+ const uid=currentAuthUser.id;if(cloudLoadFor===uid)return;cloudLoadFor=uid;
  try{
   const {data:row,error}=await supabaseClient.from('player_learning_progress').select('lessons_completed,puzzles_completed,skill_mastery').eq('user_id',uid).maybeSingle();
   if(error)throw error;cloudLearning=row||{lessons_completed:[],puzzles_completed:[],skill_mastery:{}};
@@ -116,7 +116,7 @@ async function loadCloudLearning(){
  }catch(error){console.warn('+MATE: no se pudo cargar el progreso académico de la cuenta',error);cloudLoadFor=''}
 }
 async function saveCloudLearning(kind,item,skill){
- if(!window.supabaseClient||!window.currentAuthUser)return;
+ if(!supabaseClient||!currentAuthUser)return;
  const uid=currentAuthUser.id;
  try{
   const {data:row,error:readError}=await supabaseClient.from('player_learning_progress').select('xp,lessons_completed,puzzles_completed,skill_mastery,study_streak').eq('user_id',uid).maybeSingle();
@@ -150,7 +150,7 @@ window.startTask=function(kind,item){
  if(document.getElementById('feedback'))document.getElementById('feedback').textContent='No busques solo la jugada. Explica mentalmente qué amenaza, captura o plan estás viendo.';
 };
 window.validateTask=function(move){
- const kind=modeTask?.kind,item=window.modeTask?.item;
+ const kind=modeTask?.kind,item=modeTask?.item;
  originalValidateTask(move);
  if(taskDone&&item&&kind)recordLearningSuccess(kind,item);
 };
