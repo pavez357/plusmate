@@ -31,10 +31,10 @@ const lessonContent={
 };
 const puzzleSkills={mate1:'tactics',queen:'piece-safety','bishop-prize':'piece-safety','rook-prize':'piece-safety'};
 const guidedSequences={
- first:[{side:'w',uci:'e2e4'},{side:'b',uci:'e7e5'},{side:'w',uci:'g1f3'}],
- develop:[{side:'w',uci:'g1f3'},{side:'b',uci:'d7d5'},{side:'w',uci:'d2d4'}],
- bishop:[{side:'w',uci:'f1c4'},{side:'b',uci:'g8f6'},{side:'w',uci:'d2d3'}],
- center:[{side:'w',uci:'d2d4'},{side:'b',uci:'e5d4'},{side:'w',uci:'f3d4'}]
+ first:[{side:'w',uci:'e2e4'},{side:'b',uci:'e7e5'},{side:'w',uci:'g1f3',prompt:'Desarrolla el caballo de g1 a f3 y ayuda a controlar el centro.'}],
+ develop:[{side:'w',uci:'g1f3'},{side:'b',uci:'d7d5'},{side:'w',uci:'d2d4',prompt:'El rival ocupa el centro. Responde avanzando tu peón de d2 a d4.'}],
+ bishop:[{side:'w',uci:'f1c4'},{side:'b',uci:'g8f6'},{side:'w',uci:'d2d3',prompt:'Desarrolla el alfil y ahora apoya el centro con d2 a d3.'}],
+ center:[{side:'w',uci:'d2d4'},{side:'b',uci:'e5d4'},{side:'w',uci:'f3d4',prompt:'El rival ha capturado tu peón. Recupera el material con el caballo de f3.'}]
 };
 const weeklySkills={'week1-center':'openings','week1-knight':'openings','week1-bishop':'openings','week1-castle':'piece-safety','week1-break':'openings','week1-tactic':'piece-safety','week1-checkmate':'tactics'};
 let cloudLearning=null,cloudLoadFor='';
@@ -188,8 +188,8 @@ window.validateTask=function(move){
  save();
  renderBoard();
  const nextNumber=steps.slice(0,task.guidedIndex).filter(step=>step.side==='w').length+1;
- const taskText=document.getElementById('taskText');
- if(taskText)taskText.textContent='PASO '+nextNumber+' · '+item.objective+'\n\nHas encontrado la primera idea. Ahora analiza la nueva posición y decide qué hacer.';
+ const nextStep=steps[task.guidedIndex],taskText=document.getElementById('taskText');
+ if(taskText)taskText.textContent='PASO '+nextNumber+' · '+(nextStep?.prompt||'Analiza la nueva posición y elige una continuación segura.')+'\n\nEl rival ha respondido. Calcula antes de mover.';
  const feedback=document.getElementById('feedback');
  if(feedback)feedback.textContent='Buena decisión. El rival ha respondido; vuelve a calcular antes de mover.';
 };
