@@ -1,0 +1,162 @@
+/* +MATE Learning System v0.84
+   Academy = guided learning; challenges = deliberate practice; review = transfer to real games.
+   This layer preserves the existing chess board and legal-move engine.
+*/
+(function(){
+'use strict';
+const curriculum=[
+ {id:'start',range:'0–400',title:'Aprender a jugar',goal:'Conocer las reglas y entender qué hace cada pieza.',skills:['rules','piece-safety']},
+ {id:'safe',range:'400–800',title:'Dejar de regalar piezas',goal:'Detectar amenazas, piezas indefensas y tácticas básicas.',skills:['piece-safety','tactics']},
+ {id:'think',range:'800–1100',title:'Empezar a pensar',goal:'Crear planes sencillos y calcular respuestas del rival.',skills:['strategy','calculation']},
+ {id:'plan',range:'1100–1300',title:'Construir una estrategia',goal:'Comprender estructuras, casillas débiles y coordinación.',skills:['strategy','calculation']},
+ {id:'solid',range:'1300–1500',title:'Consolidar el juego',goal:'Unir repertorio, cálculo, técnica y análisis.',skills:['openings','endgames','calculation']},
+ {id:'compete',range:'1500–1700',title:'Jugar con precisión',goal:'Preparar planes, anticipar al rival y reducir errores.',skills:['strategy','preparation']},
+ {id:'advanced',range:'1700–1850',title:'Profundizar',goal:'Analizar variantes y dominar posiciones complejas.',skills:['calculation','endgames','preparation']},
+ {id:'master',range:'1850–2000',title:'Perfeccionar',goal:'Mejorar evaluación, preparación y técnica competitiva.',skills:['calculation','strategy','preparation']}
+];
+const skillNames={rules:'Reglas y movimiento', 'piece-safety':'Seguridad de las piezas', openings:'Aperturas', tactics:'Táctica', strategy:'Estrategia',calculation:'Cálculo',endgames:'Finales',preparation:'Preparación'};
+const lessons={
+ board:{skill:'rules',stage:'start',learn:'El tablero tiene 8 columnas (a–h) y 8 filas (1–8). Cada casilla tiene un nombre único. Las blancas empiezan en las filas 1 y 2; las negras, en las filas 7 y 8. Coloca el tablero con una casilla clara en la esquina inferior derecha.',key:'La casilla se nombra primero por su columna y después por su fila: e4, no 4e.',example:'e2 es la columna e, fila 2. Desde la perspectiva de blancas, el peón de e2 avanza hacia e4.',think:'Antes de mover, ¿puedes nombrar la casilla de origen y la de destino?',check:['Identifico columnas y filas.','Sé localizar una casilla sin contar desde el lado equivocado.']},
+ first:{skill:'rules',stage:'start',learn:'El peón avanza hacia delante una casilla. Desde su casilla inicial puede avanzar dos si ambas están libres. Captura en diagonal, nunca hacia delante. No puede retroceder.',key:'Avanzar y capturar son movimientos distintos: el peón no captura en línea recta.',example:'El peón blanco de e2 puede avanzar a e3 o e4 si el camino está libre. Para capturar necesita una pieza rival en d3 o f3.',think:'Si tienes un peón delante de una pieza rival, ¿puedes capturarla avanzando recto?',check:['Distingo avance de captura.','Recuerdo el avance doble inicial.']},
+ develop:{skill:'rules',stage:'start',learn:'El caballo se mueve dos casillas en una dirección y una perpendicular: dibuja una L. Es la única pieza que puede saltar por encima de otras piezas.',key:'El caballo cambia de color de casilla en cada movimiento.',example:'Desde g1 puede saltar a f3 o h3, entre otras casillas legales. En f3 controla casillas centrales y ayuda a desarrollar el juego.',think:'¿Qué casillas controla tu caballo después de llegar a f3?',check:['Reconozco sus destinos en forma de L.','Busco casillas activas, no solo movimientos posibles.']},
+ bishop:{skill:'openings',stage:'start',learn:'En la apertura desarrolla primero las piezas menores (caballos y alfiles), lucha por el centro y prepara la seguridad del rey. El alfil se mueve en diagonal y necesita diagonales despejadas.',key:'Desarrollar significa sacar una pieza de su casilla inicial hacia una casilla útil.',example:'En la Italiana, el alfil de f1 llega a c4 y presiona la zona de f7. No es una amenaza de mate automática: es presión y desarrollo.',think:'¿Qué piezas siguen en su casilla inicial y qué casilla útil podrían ocupar?',check:['Desarrollo piezas antes de mover varias veces la misma.','Entiendo qué objetivo tiene una pieza desarrollada.']},
+ rook:{skill:'rules',stage:'start',learn:'La torre se mueve en línea recta por filas y columnas, tantas casillas como estén libres. No puede saltar piezas. En general entra en juego cuando se abren columnas.',key:'Una torre suele ganar actividad en columnas abiertas o semiabiertas.',example:'Una torre en una columna abierta puede atacar peones y penetrar en la posición rival.',think:'¿Hay alguna columna donde tu torre pueda tener más actividad?',check:['Distingo filas y columnas.','Sé que las piezas bloquean el recorrido.']},
+ queenmove:{skill:'rules',stage:'start',learn:'La dama combina los movimientos de torre y alfil: se desplaza en línea recta o diagonal. Es muy poderosa, pero también es una pieza valiosa que puede convertirse en objetivo si sale demasiado pronto.',key:'No confundas movilidad con buen desarrollo: sacar la dama pronto puede hacerte perder tiempos.',example:'Una dama que sale a atacar un peón puede ser perseguida mientras el rival desarrolla piezas.',think:'¿Tu dama tiene una casilla segura o el rival puede atacarla ganando un tiempo?',check:['Conozco sus ocho direcciones.','No saco la dama sin una razón concreta.']},
+ kingmove:{skill:'rules',stage:'start',learn:'El rey se mueve una casilla en cualquier dirección, pero nunca puede entrar en una casilla atacada por el rival. El rey no se captura: una posición donde está atacado y no puede escapar es jaque mate.',key:'Antes de mover el rey, comprueba todas las casillas de destino y las piezas que las atacan.',example:'Una casilla vacía no siempre es segura. Puede estar controlada por un alfil, una torre, un caballo, un peón o el rey rival.',think:'¿Está defendida la casilla a la que quieres mover el rey?',check:['No dejo mi rey en jaque.','Compruebo las casillas controladas por el rival.']},
+ castle:{skill:'piece-safety',stage:'safe',learn:'El enroque mueve el rey dos casillas hacia una torre y esa torre salta al otro lado. Solo se puede enrocar si ni el rey ni esa torre se han movido, el camino está libre y el rey no está en jaque ni atraviesa una casilla atacada.',key:'El enroque es una herramienta para poner a salvo al rey y activar la torre; no es una obligación automática.',example:'Antes de enrocar, comprueba si el centro está abierto y si el rival tiene jaques o ataques que lo impidan.',think:'¿Tu rey está más seguro después del enroque? ¿Hay alguna casilla del recorrido atacada?',check:['Conozco todas las condiciones.','No enroco sin revisar las amenazas.']},
+ center:{skill:'openings',stage:'safe',learn:'El centro (d4, e4, d5 y e5) influye en el espacio y en la movilidad de las piezas. Ocuparlo con peones y controlarlo con piezas ayuda a desarrollar un juego activo.',key:'No basta con poner un peón en el centro: hay que sostenerlo y entender cuándo cambiarlo o avanzarlo.',example:'El avance d2–d4 desafía el peón e5 y abre líneas para piezas blancas. Antes de hacerlo, calcula las capturas y respuestas del rival.',think:'Si avanzas d4, ¿qué puede capturar el rival y qué líneas se abren?',check:['Identifico las cuatro casillas centrales.','Pienso en la respuesta rival antes de romper el centro.']},
+ capture:{skill:'piece-safety',stage:'safe',learn:'Una pieza indefensa no tiene protección suficiente. Antes de capturar, cuenta atacantes y defensores y comprueba si la pieza que captura queda a su vez expuesta.',key:'No captures automáticamente: una pieza puede parecer gratis y estar protegida por una táctica.',example:'Si una dama está atacada y sin defensa, capturarla puede ganar material. Pero si la torre que captura queda atacada por una pieza oculta, la cuenta cambia.',think:'¿Qué pieza rival está atacada? ¿Quién la defiende? ¿Qué queda atacado después de capturar?',check:['Cuento atacantes y defensores.','Reviso la respuesta del rival tras mi captura.']},
+ mate:{skill:'tactics',stage:'safe',learn:'Jaque es un ataque directo al rey. El rey debe responder: moverse, capturar la pieza que da jaque o bloquear la línea cuando sea posible. Hay jaque mate cuando ninguna respuesta legal funciona.',key:'Para dar mate no basta con atacar: hay que quitar todas las escapatorias y defensas legales.',example:'La dama puede dar mate con ayuda del rey y otras piezas. Comprueba las casillas de escape y si el rey rival puede capturarla.',think:'Después de dar jaque, ¿qué respuestas legales tiene el rival?',check:['Distingo jaque de jaque mate.','Compruebo las casillas de escape y defensas.']},
+ promotion:{skill:'endgames',stage:'solid',learn:'Cuando un peón alcanza la última fila se transforma en dama, torre, alfil o caballo. La dama es la elección habitual, pero no siempre la mejor: a veces promocionar a caballo da jaque o evita tablas.',key:'La promoción es una decisión táctica: elige la pieza que resuelve la posición, no siempre la dama.',example:'Antes de coronar, calcula si la nueva pieza da jaque, permite mate o provoca ahogado.',think:'¿Qué pieza da el mejor resultado en esta posición y qué respuesta tiene el rival?',check:['Conozco las cuatro promociones.','Sé que promocionar a caballo puede ser decisivo.']}
+};
+const puzzleSkills={mate1:'tactics',queen:'piece-safety','bishop-prize':'piece-safety','rook-prize':'piece-safety'};
+const weeklySkills={'week1-center':'openings','week1-knight':'openings','week1-bishop':'openings','week1-castle':'piece-safety','week1-break':'openings','week1-tactic':'piece-safety','week1-checkmate':'tactics'};
+let cloudLearning=null,cloudLoadFor='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ensureStats(){if(!data.skillMastery||typeof data.skillMastery!=='object')data.skillMastery={};}
+function mergedLessons(){return [...new Set([...(data.lessons||[]),...(cloudLearning?.lessons_completed||[])])]}
+function mergedPuzzles(){return [...new Set([...(data.puzzles||[]),...(cloudLearning?.puzzles_completed||[])])]}
+function skillCount(skill){ensureStats();const local=data.skillMastery[skill]||{};const cloud=cloudLearning?.skill_mastery?.[skill]||{};return Math.max(Number(local.correct_topics)||0,Number(cloud.correct_topics)||0)}
+function renderCompetencyPanel(){
+ const done=mergedLessons(),completedSkills=Object.keys(skillNames).map(skill=>({skill,count:skillCount(skill)}));
+ const el=document.getElementById('learningCompetencies');if(!el)return;
+ el.innerHTML='<div class="learning-skill-grid">'+completedSkills.map(x=>'<div class="learning-skill"><div><b>'+esc(skillNames[x.skill])+'</b><small>'+x.count+' tema(s) practicados</small></div><span class="learning-meter"><i style="width:'+Math.min(100,x.count*20)+'%"></i></span></div>').join('')+'</div><p class="learning-footnote">Estos indicadores registran práctica, no certifican dominio. Un tema solo se considerará consolidado después de demostrarlo en ejercicios variados y partidas reales.</p>';
+}
+function renderLessons(){
+ const done=mergedLessons(),host=document.getElementById('lessonCards');if(!host)return;
+ const roadmap=document.getElementById('learningRoadmap');
+ if(roadmap)roadmap.innerHTML=curriculum.map(stage=>{
+  const stageLessons=Object.entries(lessons).filter(([id,c])=>c.stage===stage.id);
+  const completed=stageLessons.filter(([id])=>done.includes(id)).length;
+  const future=stage.id!=='start'&&stage.id!=='safe'&&stage.id!=='solid'&&stageLessons.length===0;
+  return '<article class="roadmap-stage '+(future?'roadmap-future':'')+'"><div class="roadmap-range">'+stage.range+' Elo orientativo</div><h3>'+esc(stage.title)+'</h3><p>'+esc(stage.goal)+'</p><div class="roadmap-progress"><i style="width:'+(stageLessons.length?completed/stageLessons.length*100:0)+'%"></i></div><small>'+(future?'Temario avanzado en preparación':completed+' / '+stageLessons.length+' temas introductorios practicados')+'</small></article>';
+ }).join('');
+ host.innerHTML=Object.entries(lessons).map(([id,c])=>{
+  const item=(window.lessons||[]).find(x=>x.id===id);if(!item)return '';
+  const complete=done.includes(id),stage=curriculum.find(x=>x.id===c.stage);
+  return '<article class="lesson-card learning-lesson-card"><div class="big">'+esc(item.icon)+'</div><span class="pill">'+esc(stage?stage.range+' Elo · '+stage.title:c.stage)+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.desc)+'</p><div class="learning-card-key">'+esc(c.key)+'</div><div class="learning-card-meta"><span>'+esc(skillNames[c.skill])+'</span><span>'+(complete?'PRACTICADA':'LECCIÓN GUIADA')+'</span></div><button class="primary" onclick="openLearningLesson(\''+id+'\')">'+(complete?'Repasar tema':'Estudiar y practicar')+'</button></article>';
+ }).join('');
+ renderCompetencyPanel();
+}
+function ensureLearningModal(){
+ if(document.getElementById('learningModal'))return;
+ const modal=document.createElement('div');modal.id='learningModal';modal.className='learning-modal';modal.hidden=true;modal.innerHTML='<div class="learning-modal-card" role="dialog" aria-modal="true" aria-labelledby="learningModalTitle"><button class="learning-close" onclick="closeLearningLesson()" aria-label="Cerrar">×</button><div class="eyebrow" id="learningModalStage"></div><h2 id="learningModalTitle"></h2><p class="learning-lead" id="learningModalLearn"></p><div class="learning-key" id="learningModalKey"></div><h3>Ejemplo en el tablero</h3><p id="learningModalExample"></p><div class="learning-think"><b>Antes de mover, piensa:</b><p id="learningModalThink"></p></div><h3>Comprueba que lo has entendido</h3><ul id="learningModalCheck"></ul><p class="learning-footnote">La primera práctica es solo el comienzo. Para consolidar este conocimiento tendrás que reconocerlo en otras posiciones y aplicarlo en partidas.</p><button class="primary" id="learningPracticeBtn">He entendido el concepto · Practicar en el tablero</button></div>';
+ modal.addEventListener('click',e=>{if(e.target===modal)closeLearningLesson()});document.body.appendChild(modal);
+}
+function openLearningLesson(id){
+ const c=lessons[id],item=window.lessons.find(x=>x.id===id);if(!c||!item)return;
+ ensureLearningModal();const stage=curriculum.find(x=>x.id===c.stage);
+ document.getElementById('learningModalStage').textContent=(stage?stage.range+' Elo orientativo · ':'')+skillNames[c.skill];
+ document.getElementById('learningModalTitle').textContent=item.title;
+ document.getElementById('learningModalLearn').textContent=c.learn;
+ document.getElementById('learningModalKey').textContent='IDEA CLAVE · '+c.key;
+ document.getElementById('learningModalExample').textContent=c.example;
+ document.getElementById('learningModalThink').textContent=c.think;
+ document.getElementById('learningModalCheck').innerHTML=c.check.map(x=>'<li>'+esc(x)+'</li>').join('');
+ document.getElementById('learningPracticeBtn').onclick=()=>beginLearningPractice(id);
+ document.getElementById('learningModal').hidden=false;document.body.classList.add('learning-modal-open');
+}
+function closeLearningLesson(){const modal=document.getElementById('learningModal');if(modal)modal.hidden=true;document.body.classList.remove('learning-modal-open')}
+function beginLearningPractice(id){closeLearningLesson();const item=window.lessons.find(x=>x.id===id);if(item)window.__plusmateOriginalStartTask('lesson',item)}
+function learningPrompt(kind,item){
+ const c=lessons[item.id];if(c)return 'PIENSA ANTES DE MOVER\n'+c.think;
+ const skill=(kind==='weekly'?weeklySkills[item.id]:puzzleSkills[item.id])||'tactics';
+ const prompts={
+  openings:'Antes de mover: ¿qué casillas centrales controlas, qué pieza desarrollas y qué respuesta puede tener el rival?',
+  'piece-safety':'Antes de capturar: ¿cuántos atacantes y defensores hay? ¿Qué queda atacado después de tu jugada?',
+  tactics:'Antes de mover: busca primero jaques, después capturas y después amenazas. Calcula la mejor respuesta del rival.'
+ };
+ return 'PIENSA ANTES DE MOVER\n'+(prompts[skill]||'¿Qué amenaza existe y cuál sería la respuesta más fuerte del rival?');
+}
+function renderWeekly(){
+ const host=document.getElementById('weeklyCards');if(!host)return;
+ const day=window.weeklyDayNumber(),done=window.data.weeklyDone.length;
+ document.getElementById('weeklyCount').textContent=done+'/7 DÍAS';
+ host.innerHTML=window.weeklyChallenges.map((x,i)=>{
+  const completed=data.weeklyDone.includes(x.id),available=i+1<=day&&!completed,skill=weeklySkills[x.id]||'tactics';
+  return '<article class="week-day '+(completed?'done':i+1===day?'current':'')+'"><small>'+esc(x.day)+' · '+esc(skillNames[skill])+(completed?' · COMPLETADO':i+1>day?' · BLOQUEADO':'')+'</small><b>'+esc(x.icon)+' '+esc(x.title)+'</b><span class="muted">'+esc(x.desc)+'</span><p class="week-thinking">'+esc(learningPrompt('weekly',x).replace('PIENSA ANTES DE MOVER\n',''))+'</p><button class="'+(available?'primary':'soft')+'" '+(available?'':'disabled')+' onclick="startTask(\'weekly\',weeklyChallenges['+i+'])">'+(completed?'Completado':available?'Entrenar este concepto':'Disponible en su día')+'</button></article>';
+ }).join('');
+}
+function renderPuzzles(){
+ const today=window.dateStamp(),daily=window.puzzles[Math.floor(new Date(today+'T00:00:00').getTime()/86400000)%window.puzzles.length],dailyDone=data.dailyDone===today;
+ document.getElementById('dailyChallenge').innerHTML='<div class="daily-label">⚡ ENTRENAMIENTO DE HOY · TÁCTICA</div><h3 class="daily-title">PROBLEMA DIARIO · '+esc(daily.icon)+' '+esc(daily.title)+'</h3><p class="daily-desc">'+esc(daily.desc)+'</p><div class="learning-think"><b>Rutina de pensamiento</b><p>Busca jaques, capturas y amenazas. Después calcula la respuesta más fuerte del rival antes de elegir.</p></div><div class="daily-action"><button class="primary" '+(dailyDone?'disabled':'')+' onclick="startTask(\'daily\',puzzles.find(x=>x.id===\''+daily.id+'\'))">'+(dailyDone?'✓ Problema completado':'▶ Resolver pensando')+'</button><span class="daily-reward">'+(dailyDone?'RESUELTO HOY · VUELVE MAÑANA':'+40 XP · +10 XP EXTRA SI ACIERTAS A LA PRIMERA')+'</span></div>';
+ renderWeekly();
+ document.getElementById('puzzleCards').innerHTML=window.puzzles.map(x=>{
+  const skill=puzzleSkills[x.id]||'tactics',complete=mergedPuzzles().includes(x.id);
+  return '<article class="lesson-card"><div class="big">'+esc(x.icon)+'</div><span class="pill">'+esc(skillNames[skill])+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.desc)+'</p><div class="learning-card-key">'+esc(learningPrompt('puzzle',x).replace('PIENSA ANTES DE MOVER\n',''))+'</div><span class="pill">'+(complete?'PRACTICADO':'PRÁCTICA TÁCTICA')+'</span><br><button class="primary" onclick="startTask(\'puzzle\',puzzles.find(x=>x.id===\''+x.id+'\'))">'+(complete?'Volver a practicar':'Resolver y razonar')+'</button></article>';
+ }).join('');
+}
+async function loadCloudLearning(){
+ if(!window.supabaseClient||!window.currentAuthUser)return;
+ const uid=window.currentAuthUser.id;if(cloudLoadFor===uid)return;cloudLoadFor=uid;
+ try{
+  const {data:row,error}=await supabaseClient.from('player_learning_progress').select('lessons_completed,puzzles_completed,skill_mastery').eq('user_id',uid).maybeSingle();
+  if(error)throw error;cloudLearning=row||{lessons_completed:[],puzzles_completed:[],skill_mastery:{}};
+  renderLessons();renderPuzzles();
+ }catch(error){console.warn('+MATE: no se pudo cargar el progreso académico de la cuenta',error);cloudLoadFor=''}
+}
+async function saveCloudLearning(kind,item,skill){
+ if(!window.supabaseClient||!window.currentAuthUser)return;
+ const uid=currentAuthUser.id;
+ try{
+  const {data:row,error:readError}=await supabaseClient.from('player_learning_progress').select('xp,lessons_completed,puzzles_completed,skill_mastery,study_streak').eq('user_id',uid).maybeSingle();
+  if(readError)throw readError;
+  const lessonsDone=new Set(row?.lessons_completed||[]),puzzlesDone=new Set(row?.puzzles_completed||[]);
+  if(kind==='lesson')lessonsDone.add(item.id);else puzzlesDone.add(item.id);
+  const mastery={...(row?.skill_mastery||{})},old=mastery[skill]||{attempts:0,correct:0,topics:[],correct_topics:0};
+  const topics=new Set(old.topics||[]);topics.add(item.id);
+  mastery[skill]={attempts:(Number(old.attempts)||0)+1,correct:(Number(old.correct)||0)+1,topics:[...topics],correct_topics:topics.size,last_practiced:new Date().toISOString()};
+  const payload={user_id:uid,xp:Number(row?.xp)||0,lessons_completed:[...lessonsDone],puzzles_completed:[...puzzlesDone],skill_mastery:mastery,study_streak:Number(row?.study_streak)||0,updated_at:new Date().toISOString()};
+  const {error}=await supabaseClient.from('player_learning_progress').upsert(payload,{onConflict:'user_id'});if(error)throw error;
+  cloudLearning={lessons_completed:payload.lessons_completed,puzzles_completed:payload.puzzles_completed,skill_mastery:payload.skill_mastery};renderCompetencyPanel();
+ }catch(error){console.warn('+MATE: no se pudo sincronizar la competencia académica',error)}
+}
+function recordLearningSuccess(kind,item){
+ const c=lessons[item.id],skill=c?.skill||(kind==='weekly'?weeklySkills[item.id]:puzzleSkills[item.id])||'tactics';
+ ensureStats();const old=data.skillMastery[skill]||{attempts:0,correct:0,topics:[]};const topics=new Set(old.topics||[]);topics.add(item.id);
+ data.skillMastery[skill]={attempts:(Number(old.attempts)||0)+1,correct:(Number(old.correct)||0)+1,topics:[...topics],correct_topics:topics.size,last_practiced:new Date().toISOString()};
+ if(typeof window.save==='function')window.save();
+ saveCloudLearning(kind,item,skill);
+ renderCompetencyPanel();
+}
+const originalStartTask=window.startTask;
+const originalValidateTask=window.validateTask;
+window.__plusmateOriginalStartTask=originalStartTask;
+window.startTask=function(kind,item){
+ originalStartTask(kind,item);
+ const prompt=learningPrompt(kind,item);
+ const c=lessons[item.id];
+ if(document.getElementById('taskText'))document.getElementById('taskText').textContent=(c?'PRÁCTICA GUIADA · ':'RETO DE ENTRENAMIENTO · ')+item.objective+'\n\n'+prompt;
+ if(document.getElementById('feedback'))document.getElementById('feedback').textContent='No busques solo la jugada. Explica mentalmente qué amenaza, captura o plan estás viendo.';
+};
+window.validateTask=function(move){
+ const kind=window.modeTask?.kind,item=window.modeTask?.item;
+ originalValidateTask(move);
+ if(window.taskDone&&item&&kind)recordLearningSuccess(kind,item);
+};
+const originalRenderAuthState=window.renderAuthState;
+if(originalRenderAuthState)window.renderAuthState=function(user){originalRenderAuthState(user);cloudLoadFor='';cloudLearning=null;if(user)loadCloudLearning();else{cloudLearning=null;renderCompetencyPanel()}};
+window.renderLessons=renderLessons;window.renderPuzzles=renderPuzzles;window.renderWeekly=renderWeekly;
+document.addEventListener('DOMContentLoaded',()=>{ensureLearningModal();renderCompetencyPanel()});
+window.addEventListener('load',()=>{ensureLearningModal();renderLessons();renderPuzzles();if(window.currentAuthUser)loadCloudLearning()});
+})();
