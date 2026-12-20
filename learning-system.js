@@ -34,7 +34,16 @@ const guidedSequences={
  first:[{side:'w',uci:'e2e4'},{side:'b',uci:'e7e5'},{side:'w',uci:'g1f3',prompt:'Desarrolla el caballo de g1 a f3 y ayuda a controlar el centro.'}],
  develop:[{side:'w',uci:'g1f3'},{side:'b',uci:'d7d5'},{side:'w',uci:'d2d4',prompt:'El rival ocupa el centro. Responde avanzando tu peón de d2 a d4.'}],
  bishop:[{side:'w',uci:'f1c4'},{side:'b',uci:'g8f6'},{side:'w',uci:'d2d3',prompt:'Desarrolla el alfil y ahora apoya el centro con d2 a d3.'}],
- center:[{side:'w',uci:'d2d4'},{side:'b',uci:'e5d4'},{side:'w',uci:'f3d4',prompt:'El rival ha capturado tu peón. Recupera el material con el caballo de f3.'}]
+ center:[{side:'w',uci:'d2d4'},{side:'b',uci:'e5d4'},{side:'w',uci:'f3d4',prompt:'El rival ha capturado tu peón. Recupera el material con el caballo de f3.'}],
+ 'week1-center':[{side:'w',uci:'e2e4'},{side:'b',uci:'e7e5'},{side:'w',uci:'g1f3',prompt:'El rival ha ocupado el centro. Desarrolla el caballo y ataca el peón de e5.'}],
+ 'week1-knight':[{side:'w',uci:'g1f3'},{side:'b',uci:'d7d5'},{side:'w',uci:'d2d4',prompt:'El rival ocupa el centro. Refuerza tu presencia central con d2 a d4.'}],
+ 'week1-bishop':[{side:'w',uci:'f1c4'},{side:'b',uci:'g8f6'},{side:'w',uci:'d2d3',prompt:'El caballo negro ataca e4. Apoya tu centro y abre una diagonal con d2 a d3.'}],
+ 'week1-castle':[{side:'w',uci:'e1g1'},{side:'b',uci:'a8a7'},{side:'w',uci:'a1d1',prompt:'Has enrocado. Activa ahora la torre de a1 llevándola a la columna abierta d.'}],
+ 'week1-break':[{side:'w',uci:'d2d4'},{side:'b',uci:'e5d4'},{side:'w',uci:'f3d4',prompt:'El peón negro ha capturado en d4. Recupera el peón con tu caballo de f3.'}],
+ 'week1-tactic':[{side:'w',uci:'e1e7'},{side:'b',uci:'h8g8'},{side:'w',uci:'e7e8',prompt:'Has ganado la dama. El rey se ha desplazado a g8: da jaque con la torre en e8.'}],
+ queen:[{side:'w',uci:'e1e7'},{side:'b',uci:'h8g8'},{side:'w',uci:'e7e8',prompt:'Has ganado la dama. El rey se ha desplazado a g8: da jaque con la torre en e8.'}],
+ 'bishop-prize':[{side:'w',uci:'e1e2'},{side:'b',uci:'h8g7'},{side:'w',uci:'e2g2',prompt:'Has ganado el alfil. El rey negro se acerca: coloca la torre en g2 y da jaque.'}],
+ 'rook-prize':[{side:'w',uci:'e1e7'},{side:'b',uci:'h8g8'},{side:'w',uci:'e7e8',prompt:'Has ganado la torre. Continúa con jaque llevando tu torre a e8.'}]
 };
 const weeklySkills={'week1-center':'openings','week1-knight':'openings','week1-bishop':'openings','week1-castle':'piece-safety','week1-break':'openings','week1-tactic':'piece-safety','week1-checkmate':'tactics'};
 let cloudLearning=null,cloudLoadFor='';
