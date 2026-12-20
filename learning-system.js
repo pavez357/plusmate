@@ -77,7 +77,7 @@ function openLearningLesson(id){
  document.getElementById('learningModal').hidden=false;document.body.classList.add('learning-modal-open');
 }
 function closeLearningLesson(){const modal=document.getElementById('learningModal');if(modal)modal.hidden=true;document.body.classList.remove('learning-modal-open')}
-function beginLearningPractice(id){closeLearningLesson();const item=lessons.find(x=>x.id===id);if(item)window.__plusmateOriginalStartTask('lesson',item)}
+function beginLearningPractice(id){closeLearningLesson();const item=lessons.find(x=>x.id===id);if(item)window.startTask('lesson',item)}
 function learningPrompt(kind,item){
  const c=lessonContent[item.id];if(c)return 'PIENSA ANTES DE MOVER\n'+c.think;
  const skill=(kind==='weekly'?weeklySkills[item.id]:puzzleSkills[item.id])||'tactics';
@@ -132,7 +132,7 @@ async function saveCloudLearning(kind,item,skill){
  }catch(error){console.warn('+MATE: no se pudo sincronizar la competencia académica',error)}
 }
 function recordLearningSuccess(kind,item){
- const c=lessons[item.id],skill=c?.skill||(kind==='weekly'?weeklySkills[item.id]:puzzleSkills[item.id])||'tactics';
+ const c=lessonContent[item.id],skill=c?.skill||(kind==='weekly'?weeklySkills[item.id]:puzzleSkills[item.id])||'tactics';
  ensureStats();const old=data.skillMastery[skill]||{attempts:0,correct:0,topics:[]};const topics=new Set(old.topics||[]);topics.add(item.id);
  data.skillMastery[skill]={attempts:(Number(old.attempts)||0)+1,correct:(Number(old.correct)||0)+1,topics:[...topics],correct_topics:topics.size,last_practiced:new Date().toISOString()};
  if(typeof window.save==='function')window.save();
