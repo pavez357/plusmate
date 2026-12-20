@@ -80,7 +80,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
 </style>
 </head>
 <body>
-<div class="build-watermark" aria-hidden="true">v0.96</div>
+<div class="build-watermark" aria-hidden="true">v0.97</div>
 <div class="app">
 <aside class="sidebar">
  <div class="brand brand-image" role="button" tabindex="0" aria-label="Volver a Inicio" onclick="showView('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showView('home')}"><img class="brand-logo-image" src="plusmate-web.webp?v=59" alt="Símbolo de caballo y dama"/></div>
@@ -165,7 +165,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
   <div id="reviewWorkspace" hidden>
    <div class="dashboard-grid" style="align-items:start">
     <div class="panel"><div class="section-head" style="margin-top:0"><h3>TABLERO DE REVISIÓN</h3><span class="pill" id="reviewMoveLabel">Posición inicial</span></div><div class="board" id="reviewBoard" aria-label="Tablero de revisión"></div><div class="controls"><button class="soft" onclick="reviewStep(-1)">← Anterior</button><button class="soft" onclick="reviewStep(1)">Siguiente →</button><button class="soft" onclick="reviewStep(0)">Inicio</button></div></div>
-    <div class="panel"><h3>ENTRENADOR +MATE</h3><p id="reviewExplanation">Carga una partida para comenzar.</p><div id="reviewMoveList" class="moves"></div><button class="primary" id="reviewAnalyzeBtn" type="button" onclick="analyzeReviewGame()" style="margin-top:12px;width:100%">✦ Analizar con Stockfish</button><p class="muted" id="reviewAnalysisStatus">El análisis compara cada decisión con la recomendación del motor. Las explicaciones didácticas se irán ampliando.</p></div>
+    <div class="panel"><h3>ENTRENADOR +MATE</h3><p id="reviewExplanation">Carga una partida para comenzar.</p><div id="reviewMoveList" class="moves"></div><button class="primary" id="reviewAnalyzeBtn" type="button" onclick="analyzeReviewGame()" style="margin-top:12px;width:100%">✦ Analizar con Stockfish</button><p class="muted" id="reviewAnalysisStatus">El entrenador estima cuánto cambia la evaluación tras cada jugada y señala errores e imprecisiones con una explicación breve.</p></div>
    </div>
    <div class="panel" style="margin-top:14px"><h3>INFORME DE LA PARTIDA</h3><div id="reviewFindings"><p class="muted">Cuando termine el análisis aparecerán aquí los momentos importantes y qué conviene estudiar.</p></div></div>
   </div>
@@ -861,26 +861,68 @@ function renderReviewBoard(){const board=$('reviewBoard');if(!board||!reviewGame
 function renderReviewMoveList(){const list=$('reviewMoveList');if(!list)return;list.innerHTML='<button class="move-item" onclick="reviewGoTo(0)">Posición inicial</button>'+reviewMoves.map((m,i)=>'<button class="move-item" onclick="reviewGoTo('+(i+1)+')">'+(m.color==='w'?(Math.floor(i/2)+1)+'. ':'')+m.san+'</button>').join('')}
 function reviewGoTo(index){reviewIndex=Math.max(0,Math.min(reviewMoves.length,index));renderReviewBoard()}
 function reviewStep(delta){reviewGoTo(delta===0?0:reviewIndex+delta)}
+function requestStockfishAnalysis(fen,movetime=220){
+ return loadStockfish().then(()=>new Promise((resolve,reject)=>{
+  const start=()=>{
+   stockfishBusy=true;
+   const id=++engineRequestId;
+   let latestScore=null;
+   window.xmateInfoHandler=(responseId,line)=>{
+    if(responseId!==id)return;
+    const match=line.match(new RegExp('\\bscore\\s+(cp|mate)\\s+(-?\\d+)'));
+    if(match)latestScore={kind:match[1],value:Number(match[2])};
+   };
+   window.xmateBestMoveHandler=(responseId,uci)=>{
+    if(responseId!==id)return;
+    stockfishBusy=false;window.xmateBestMoveHandler=null;window.xmateInfoHandler=null;
+    if(!uci||uci==='(none)')reject(new Error('Stockfish no ha podido evaluar esta posición.'));
+    else resolve({uci,score:latestScore});
+    const next=stockfishQueue.shift();if(next)next();
+   };
+   stockfishWorker.postMessage('setoption name Skill Level value 10');
+   stockfishWorker.postMessage('position fen '+fen);
+   stockfishWorker.postMessage('go movetime '+movetime);
+  };
+  if(stockfishBusy)stockfishQueue.push(start);else start();
+ }));
+}
+function reviewScoreCp(score){
+ if(!score)return null;
+ if(score.kind==='mate')return score.value>0?100000-Math.abs(score.value)*1000:-100000+Math.abs(score.value)*1000;
+ return score.value;
+}
+function reviewMoveGrade(loss){
+ if(loss>=300)return {label:'Error grave',color:'#ff718b',reason:'La jugada cambia mucho la evaluación. Antes de mover, comprueba jaques, capturas y amenazas del rival.'};
+ if(loss>=150)return {label:'Error',color:'#ff9b72',reason:'Has cedido una ventaja importante. Busca si había una pieza atacada o una amenaza que no respondiste.'};
+ if(loss>=60)return {label:'Imprecisión',color:'#f4cf75',reason:'La jugada es posible, pero había una opción más precisa. Compara el plan y la seguridad de tus piezas.'};
+ return {label:'Buena decisión',color:'#8ce6bf',reason:'La evaluación apenas cambia. La jugada mantiene una posición similar a la mejor opción encontrada.'};
+}
 async function analyzeReviewGame(){
  if(!reviewGame||!reviewMoves.length||reviewAnalyzing)return;
- reviewAnalyzing=true;const btn=$('reviewAnalyzeBtn');btn.disabled=true;btn.textContent='Analizando…';const findings=[];const work=Math.min(reviewMoves.length,80);let replay=new Chess();
- $('reviewAnalysisStatus').textContent='Preparando el motor y revisando '+work+' medias jugadas…';
+ reviewAnalyzing=true;const btn=$('reviewAnalyzeBtn');btn.disabled=true;btn.textContent='Analizando…';const findings=[];const work=Math.min(reviewMoves.length,40);let replay=new Chess();
+ $('reviewAnalysisStatus').textContent='Preparando el motor y evaluando hasta '+work+' medias jugadas…';
  try{
   await loadStockfish();
   for(let i=0;i<work;i++){
-   const played=reviewMoves[i],fen=replay.fen();$('reviewAnalysisStatus').textContent='Analizando jugada '+(i+1)+' de '+work+'…';
-   const best=await requestStockfishMove(fen,'easy');
+   const played=reviewMoves[i],beforeFen=replay.fen();
+   $('reviewAnalysisStatus').textContent='Evaluando jugada '+(i+1)+' de '+work+'…';
+   const before=await requestStockfishAnalysis(beforeFen,220);
+   const bestPosition=new Chess(beforeFen);
+   let bestSan=before.uci;
+   try{const bm=bestPosition.move({from:before.uci.slice(0,2),to:before.uci.slice(2,4),promotion:before.uci.length>4?before.uci[4]:'q'});if(bm)bestSan=bm.san}catch(_){}
    const actual=replay.move({from:played.from,to:played.to,promotion:played.promotion||'q'});
    if(!actual)throw new Error('La jugada '+(i+1)+' no se pudo reproducir.');
-   if(best&&best!=='(none)'&&best.slice(0,4)!==(played.from+played.to)){
-    const bestFrom=best.slice(0,2),bestTo=best.slice(2,4);
-    findings.push({ply:i+1,side:played.color==='w'?'Blancas':'Negras',played:played.san,best:bestFrom+'–'+bestTo,fen,from:played.from,to:played.to});
-   }
+   const after=await requestStockfishAnalysis(replay.fen(),220);
+   const beforeCp=reviewScoreCp(before.score),afterCp=reviewScoreCp(after.score);
+   if(beforeCp===null||afterCp===null)continue;
+   const loss=Math.max(0,beforeCp+afterCp);
+   const grade=reviewMoveGrade(loss);
+   if(loss>=60)findings.push({ply:i+1,side:played.color==='w'?'Blancas':'Negras',played:played.san,best:bestSan,loss:Math.round(loss),grade,fen:beforeFen});
   }
   const shown=findings.slice(0,30);
-  $('reviewFindings').innerHTML='<p><b>Revisión inicial completada.</b> Se han comparado '+work+' medias jugadas con Stockfish. '+findings.length+' decisiones tuvieron una alternativa principal distinta.</p>'+(shown.length?shown.map(f=>'<div class="turn" style="margin:8px 0"><b>Jugada '+f.ply+' · '+f.side+': '+f.played+'</b><p class="muted" style="margin:5px 0">El motor prefería '+f.best+'. Conviene revisar esta posición y las amenazas disponibles.</p><button class="soft" onclick="reviewGoTo('+f.ply+')">Ver posición</button></div>').join(''):'<p class="muted">No se han detectado diferencias con la primera recomendación del motor en las jugadas revisadas.</p>')+'<p class="muted">Importante: esta primera versión compara la jugada con la elección principal del motor; todavía no mide pérdida de ventaja en centipeones ni asigna etiquetas definitivas de error o imprecisión.</p>';
-  $('reviewAnalysisStatus').textContent='Análisis terminado'+(reviewMoves.length>work?'. Por ahora se revisaron las primeras '+work+' medias jugadas.':'.');
-  if(reviewRecordId&&supabaseClient&&currentAuthUser){const {error:saveError}=await supabaseClient.from('player_games').update({analysis:{reviewed_ply_count:work,alternative_moves:findings},analyzed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',reviewRecordId).eq('user_id',currentAuthUser.id);if(saveError)console.warn('+MATE: no se pudo guardar el análisis',saveError);}
+  $('reviewFindings').innerHTML='<p><b>Evaluación completada.</b> Se han evaluado '+work+' medias jugadas. Se señalan '+findings.length+' decisiones que perdieron al menos 0,60 peones de evaluación.</p>'+(shown.length?shown.map(f=>'<div class="turn" style="margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px"><b>Jugada '+f.ply+' · '+f.side+': '+f.played+'</b><p style="margin:6px 0;color:'+f.grade.color+'"><b>'+f.grade.label+'</b> · pérdida estimada '+(f.loss/100).toFixed(2)+'</p><p class="muted" style="margin:5px 0">'+f.grade.reason+'</p><p class="muted" style="margin:5px 0">Alternativa principal del motor: <b>'+f.best+'</b>.</p><button class="soft" onclick="reviewGoTo('+f.ply+')">Ver posición anterior</button></div>').join(''):'<p class="muted">No se han encontrado pérdidas de evaluación superiores al umbral en las jugadas revisadas. Eso no significa que todas sean perfectas: el análisis es orientativo.</p>')+'<p class="muted">Las etiquetas se basan en la pérdida estimada de evaluación del motor, no solo en que la jugada sea distinta de su primera opción. El análisis actual revisa hasta 40 medias jugadas.</p>';
+  $('reviewAnalysisStatus').textContent='Análisis terminado'+(reviewMoves.length>work?'. Se revisaron las primeras '+work+' medias jugadas por tiempo de cálculo.':'.');
+  if(reviewRecordId&&supabaseClient&&currentAuthUser){const {error:saveError}=await supabaseClient.from('player_games').update({analysis:{reviewed_ply_count:work,findings},analyzed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',reviewRecordId).eq('user_id',currentAuthUser.id);if(saveError)console.warn('+MATE: no se pudo guardar el análisis',saveError);}
  }catch(error){$('reviewAnalysisStatus').textContent='No se pudo completar el análisis: '+error.message;$('reviewFindings').innerHTML='<p class="muted">El análisis se ha detenido. Puedes volver a intentarlo.</p>'}
  finally{reviewAnalyzing=false;btn.disabled=false;btn.textContent='↻ Repetir análisis con Stockfish'}
 }
