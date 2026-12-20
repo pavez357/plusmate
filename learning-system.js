@@ -158,7 +158,7 @@ function startOpeningCoach(id,side){
  modeTask.guidedSequence=null;
  const c=lessonContent[id];
  modeTask.openingCoach={id,side,thinking:false,records:[],beforeFen:null,finished:false,title:base.title,openingLine:openingRepertoires[id]||null,concept:c?.key||'Desarrolla tus piezas, lucha por el centro y mantén seguro al rey.'};
- human=side;flipped=side==='b';taskDone=false;gameMode='task';
+ human=side;flipped=side==='b';taskDone=false;gameMode='task';clockStarted=false;clockOn=false;clockExpired=false;clearInterval(clockTimer);seconds={w:600,b:600};const clockButton=document.getElementById('clockBtn');if(clockButton){clockButton.disabled=false;clockButton.textContent='Ⅱ Pausar reloj';}updateClockDisplay();
  ensureOpeningCoachUi();renderBoard();
  document.getElementById('taskTitle').textContent='ENTRENAMIENTO DE APERTURA';
  document.getElementById('taskText').textContent='Juega desde la posición inicial. '+modeColorName(side)+' mueven primero. Stockfish analizará tus decisiones y responderá automáticamente.\\n\\nIDEA CLAVE · '+modeTask.openingCoach.concept;
@@ -293,7 +293,7 @@ async function openingEngineStarts(task){
    move=game.move({from:result.bestmove.slice(0,2),to:result.bestmove.slice(2,4),promotion:result.bestmove[4]||'q'});
   }
   if(!move)throw new Error('No se pudo ejecutar la primera jugada de la apertura.');
-  lastMove={from:move.from,to:move.to};coach.thinking=false;renderBoard();
+  lastMove={from:move.from,to:move.to};coach.thinking=false;ensureClockStarted();renderBoard();
   document.getElementById('feedback').textContent='La apertura comienza con '+move.san+'. Ahora juegas con negras; el rival seguirá la línea '+coach.title+' mientras tus decisiones encajen con ella.';
   document.getElementById('taskText').textContent='TU TURNO · NEGRAS\\n\\n'+coach.concept+'\\n\\nEl rival seguirá la línea de referencia de esta apertura. Si eliges otra continuación, Stockfish responderá a la posición.';
  }catch(error){coach.thinking=false;document.getElementById('feedback').textContent='No se ha podido iniciar el entrenador: '+error.message}
