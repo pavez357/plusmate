@@ -34,8 +34,8 @@ const weeklySkills={'week1-center':'openings','week1-knight':'openings','week1-b
 let cloudLearning=null,cloudLoadFor='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function ensureStats(){if(!data.skillMastery||typeof data.skillMastery!=='object')data.skillMastery={};}
-function mergedLessons(){return [...new Set([...(data.lessons||[]),...(cloudLearning?.lessons_completed||[])])]}
-function mergedPuzzles(){return [...new Set([...(data.puzzles||[]),...(cloudLearning?.puzzles_completed||[])])]}
+function mergedLessons(){return [...new Set(currentAuthUser?(cloudLearning?.lessons_completed||[]):(data.lessons||[]))]}
+function mergedPuzzles(){return [...new Set(currentAuthUser?(cloudLearning?.puzzles_completed||[]):(data.puzzles||[]))]}
 function skillCount(skill){ensureStats();const local=data.skillMastery[skill]||{};const cloud=cloudLearning?.skill_mastery?.[skill]||{};return Math.max(Number(local.correct_topics)||0,Number(cloud.correct_topics)||0)}
 function renderCompetencyPanel(){
  const done=mergedLessons(),completedSkills=Object.keys(skillNames).map(skill=>({skill,count:skillCount(skill)}));
@@ -90,10 +90,10 @@ function learningPrompt(kind,item){
 }
 function renderWeekly(){
  const host=document.getElementById('weeklyCards');if(!host)return;
- const day=window.weeklyDayNumber(),done=data.weeklyDone.length;
+ const completedPuzzles=mergedPuzzles(),day=window.weeklyDayNumber(),done=weeklyChallenges.filter(x=>completedPuzzles.includes(x.id)).length;
  document.getElementById('weeklyCount').textContent=done+'/7 DÍAS';
  host.innerHTML=weeklyChallenges.map((x,i)=>{
-  const completed=data.weeklyDone.includes(x.id),available=i+1<=day&&!completed,skill=weeklySkills[x.id]||'tactics';
+  const completed=completedPuzzles.includes(x.id),available=i+1<=day&&!completed,skill=weeklySkills[x.id]||'tactics';
   return '<article class="week-day '+(completed?'done':i+1===day?'current':'')+'"><small>'+esc(x.day)+' · '+esc(skillNames[skill])+(completed?' · COMPLETADO':i+1>day?' · BLOQUEADO':'')+'</small><b>'+esc(x.icon)+' '+esc(x.title)+'</b><span class="muted">'+esc(x.desc)+'</span><p class="week-thinking">'+esc(learningPrompt('weekly',x).replace('PIENSA ANTES DE MOVER\n',''))+'</p><button class="'+(available?'primary':'soft')+'" '+(available?'':'disabled')+' onclick="startTask(\'weekly\',weeklyChallenges['+i+'])">'+(completed?'Completado':available?'Entrenar este concepto':'Disponible en su día')+'</button></article>';
  }).join('');
  if(done===7&&!data.weeklyBonus){data.weeklyBonus=true;addXP(205,'Semana de entrenamiento completada')}
