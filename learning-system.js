@@ -134,15 +134,30 @@ function ensureOpeningCoachUi(){
  }
  button.hidden=false;
 }
+const openingRepertoires={
+ spanish:['e4','e5','Nf3','Nc6','Bb5','a6','Ba4','Nf6','O-O','Be7','Re1','b5','Bb3','d6'],
+ sicilian:['e4','c5','Nf3','d6','d4','cxd4','Nxd4','Nf6','Nc3','a6','Be3','e6','Qd2','Be7'],
+ french:['e4','e6','d4','d5','Nc3','Nf6','e5','Nfd7','f4','c5','Nf3','Nc6'],
+ caro:['e4','c6','d4','d5','Nc3','dxe4','Nxe4','Bf5','Ng3','Bg6','Nf3','Nd7']
+};
+function openingBookReply(coach){
+ const line=openingRepertoires[coach?.id];if(!line)return null;
+ const history=game.history();
+ const nextIndex=history.length;
+ if(nextIndex>=line.length)return null;
+ for(let i=0;i<nextIndex;i++)if(history[i]!==line[i])return null;
+ const probe=new Chess(game.fen());
+ try{const move=probe.move(line[nextIndex]);return move?line[nextIndex]:null}catch(error){return null}
+}
 function startOpeningCoach(id,side){
  const base=lessons.find(x=>x.id===id);if(!base)return;
- const item={...base,fen:'start',uci:'',objective:'Juega libremente esta apertura desde la posición inicial. Stockfish responderá y el entrenador valorará cada decisión.',why:'Sesión de apertura finalizada.'};
+ const item={...base,fen:'start',uci:'',objective:'Juega libremente esta apertura desde la posición inicial. El rival seguirá la línea de referencia de la apertura cuando coincida con tus decisiones; si te desvías, Stockfish buscará una respuesta.',why:'Sesión de apertura finalizada.'};
  window.startTask('lesson',item);
  if(!modeTask)return;
  taskReturnView='lessons';const returnBtn=document.getElementById('taskReturnBtn');if(returnBtn)returnBtn.textContent='← Volver a la academia';
  modeTask.guidedSequence=null;
  const c=lessonContent[id];
- modeTask.openingCoach={id,side,thinking:false,records:[],beforeFen:null,finished:false,title:base.title,concept:c?.key||'Desarrolla tus piezas, lucha por el centro y mantén seguro al rey.'};
+ modeTask.openingCoach={id,side,thinking:false,records:[],beforeFen:null,finished:false,title:base.title,openingLine:openingRepertoires[id]||null,concept:c?.key||'Desarrolla tus piezas, lucha por el centro y mantén seguro al rey.'};
  human=side;flipped=side==='b';taskDone=false;gameMode='task';
  ensureOpeningCoachUi();renderBoard();
  document.getElementById('taskTitle').textContent='ENTRENAMIENTO DE APERTURA';
@@ -190,14 +205,19 @@ async function openingEngineStarts(task){
  const coach=task?.openingCoach;if(!coach)return;
  coach.thinking=true;
  try{
-  const result=await requestOpeningAnalysis(game.fen());
-  if(modeTask!==task||coach.finished)return;
-  if(!result.bestmove||result.bestmove==='(none)')throw new Error('Stockfish no ha encontrado una jugada inicial.');
-  const move=game.move({from:result.bestmove.slice(0,2),to:result.bestmove.slice(2,4),promotion:result.bestmove[4]||'q'});
-  if(!move)throw new Error('Stockfish devolvió una jugada inicial no válida.');
+  let move=null;
+  const first=coach.openingLine?.[0];
+  if(first){try{move=game.move(first)}catch(error){move=null}}
+  if(!move){
+   const result=await requestOpeningAnalysis(game.fen());
+   if(modeTask!==task||coach.finished)return;
+   if(!result.bestmove||result.bestmove==='(none)')throw new Error('Stockfish no ha encontrado una jugada inicial.');
+   move=game.move({from:result.bestmove.slice(0,2),to:result.bestmove.slice(2,4),promotion:result.bestmove[4]||'q'});
+  }
+  if(!move)throw new Error('No se pudo ejecutar la primera jugada de la apertura.');
   lastMove={from:move.from,to:move.to};coach.thinking=false;renderBoard();
-  document.getElementById('feedback').textContent='Stockfish abre con '+move.san+'. Ahora juegas con negras. Piensa qué respuesta disputa el centro y desarrolla tus piezas.';
-  document.getElementById('taskText').textContent='TU TURNO · NEGRAS\\n\\n'+coach.concept+'\\n\\nCada decisión será analizada por Stockfish. La valoración es orientativa y puede variar con la profundidad de búsqueda.';
+  document.getElementById('feedback').textContent='La apertura comienza con '+move.san+'. Ahora juegas con negras; el rival seguirá la línea '+coach.title+' mientras tus decisiones encajen con ella.';
+  document.getElementById('taskText').textContent='TU TURNO · NEGRAS\\n\\n'+coach.concept+'\\n\\nEl rival seguirá la línea de referencia de esta apertura. Si eliges otra continuación, Stockfish responderá a la posición.';
  }catch(error){coach.thinking=false;document.getElementById('feedback').textContent='No se ha podido iniciar el entrenador: '+error.message}
 }
 async function openingCoachAfterMove(move,task){
@@ -224,15 +244,21 @@ async function openingCoachAfterMove(move,task){
   if(loss!==null)detail+=' Pérdida estimada: '+Math.round(loss)+' centipeones.';
   document.getElementById('feedback').textContent=rating.label+' · '+detail;
   if(game.isGameOver()){coach.thinking=false;finishOpeningCoach();return}
-  const replyUci=after.bestmove;
-  if(!replyUci||replyUci==='(none)')throw new Error('Stockfish no ha encontrado respuesta.');
-  const reply=game.move({from:replyUci.slice(0,2),to:replyUci.slice(2,4),promotion:replyUci[4]||'q'});
-  if(!reply)throw new Error('Stockfish devolvió una respuesta no válida.');
+  const bookSan=openingBookReply(coach);
+  let reply=null,replySource='Stockfish';
+  if(bookSan){reply=game.move(bookSan);replySource='línea de referencia';}
+  else{
+   const replyUci=after.bestmove;
+   if(!replyUci||replyUci==='(none)')throw new Error('Stockfish no ha encontrado respuesta.');
+   reply=game.move({from:replyUci.slice(0,2),to:replyUci.slice(2,4),promotion:replyUci[4]||'q'});
+  }
+  if(!reply)throw new Error('No se pudo ejecutar una respuesta legal del rival.');
   lastMove={from:reply.from,to:reply.to};coach.thinking=false;renderBoard();
-  const number=coach.records.length;
-  document.getElementById('taskText').textContent='MOVIMIENTO '+number+' · '+rating.label+'\\n\\nTu jugada: '+playedSan+'\\nMejor alternativa del motor: '+(bestSan||'No disponible')+'\\n\\n'+detail+'\\n\\nIDEA DE LA APERTURA · '+coach.concept;
+  const number=coach.records.length,historyNow=game.history(),stillInBook=!!openingRepertoires[coach.id]&&historyNow.every((san,i)=>san===openingRepertoires[coach.id][i]);
+  const bookNote=replySource==='línea de referencia'?' La respuesta sigue la línea de referencia de '+coach.title+'.':(stillInBook?'':' Te has apartado de la línea principal; desde aquí Stockfish elige la respuesta más fuerte para la posición.');
+  document.getElementById('taskText').textContent='MOVIMIENTO '+number+' · '+rating.label+'\\n\\nTu jugada: '+playedSan+'\\nMejor alternativa del motor: '+(bestSan||'No disponible')+'\\n\\n'+detail+'\\n\\nRESPUESTA DEL RIVAL · '+reply.san+' ('+replySource+')'+bookNote+'\\n\\nIDEA DE LA APERTURA · '+coach.concept;
   if(game.isGameOver())finishOpeningCoach();
-  else document.getElementById('feedback').textContent=rating.label+'. Stockfish responde con '+reply.san+'. Ahora vuelve a pensar.';
+  else document.getElementById('feedback').textContent=rating.label+'. El rival responde '+reply.san+(replySource==='línea de referencia'?' siguiendo la apertura.':' con Stockfish.');
  }catch(error){
   coach.thinking=false;
   document.getElementById('feedback').textContent='No se ha podido completar el análisis: '+error.message+'. Puedes terminar la sesión y revisar el resumen parcial.';
