@@ -166,6 +166,84 @@ function startOpeningCoach(id,side){
  if(side==='b')openingEngineStarts(modeTask);
 }
 function modeColorName(side){return side==='w'?'Las blancas':'Las negras'}
+const openingMoveLessons={
+ spanish:[
+  '1.e4 ocupa el centro y abre diagonales para la dama y el alfil de f1. También prepara el desarrollo rápido.',
+  '…e5 disputa directamente el centro y responde simétricamente: ambos bandos luchan por las casillas centrales.',
+  'Cf3 desarrolla una pieza hacia el centro y ataca el peón de e5. Además, prepara el enroque.',
+  '…Cc6 defiende e5 y desarrolla una pieza. Las negras sostienen su peón central sin perder tiempos.',
+  'Ab5 es la idea característica de la Española: presiona al caballo de c6, que ayuda a defender e5. No busca ganar el caballo inmediatamente, sino aumentar la presión sobre el centro.',
+  '…a6 pregunta al alfil qué hará y gana espacio en el flanco de dama. Las negras intentan resolver la presión sobre c6.',
+  'Aa4 conserva la presión sobre el caballo y evita cambiar el alfil sin necesidad. La idea es mantener tensión mientras se completa el desarrollo.',
+  '…Cf6 desarrolla otra pieza y ataca e4. Las negras aumentan la presión central y preparan el enroque.',
+  'El enroque pone al rey a salvo y conecta las torres. En la apertura, la seguridad del rey suele ser más importante que iniciar ataques prematuros.',
+  '…Ae7 desarrolla el alfil y deja libre el camino para que las negras enroquen. Es una respuesta sólida y flexible.',
+  'Te1 coloca la torre detrás del peón e4, lo refuerza y prepara posibles avances centrales. Las piezas empiezan a coordinarse.',
+  '…b5 gana espacio y ataca al alfil de a4, obligándolo a decidir. Las negras aprovechan el tiempo para expandirse en el flanco de dama.',
+  'Ab3 mantiene el alfil en una diagonal activa, apuntando hacia el enroque negro y conservando la presión sobre f7.',
+  '…d6 sostiene e5 y abre el desarrollo del alfil de c8. Las negras consolidan el centro antes de completar su posición.'
+ ],
+ sicilian:[
+  '1.e4 ocupa el centro y abre líneas para desarrollar piezas. También deja la casilla d4 como punto clave de la lucha.',
+  '…c5 es la respuesta característica de la Siciliana: ataca d4 desde un flanco y crea una posición asimétrica, buscando contrajuego en lugar de imitar a las blancas.',
+  'Cf3 desarrolla una pieza y prepara el avance d4. Las blancas buscan abrir el centro antes de que las negras consoliden su estructura.',
+  '…d6 controla e5 y sostiene la estructura negra. También prepara el desarrollo del caballo y del alfil.',
+  'd4 es la ruptura central temática: las blancas desafían el peón de c5 y buscan abrir líneas para sus piezas.',
+  '…cxd4 cambia el peón c por el peón d y elimina parte del centro blanco. Las negras aceptan el intercambio para activar sus piezas.',
+  'Cxd4 recupera el peón con desarrollo: el caballo llega a una casilla central activa y aumenta su control del tablero.',
+  '…Cf6 desarrolla con tempo, atacando e4. Las negras presionan el centro y obligan a las blancas a defenderlo.',
+  'Cc3 refuerza e4 y desarrolla otra pieza. Las blancas mantienen presencia central y preparan el desarrollo del alfil.',
+  '…a6 gana espacio en el flanco de dama y puede preparar …b5. También evita algunas molestias de piezas blancas en b5.',
+  'Ae3 desarrolla el alfil y prepara coordinación en el centro y el flanco de rey. En muchas Sicilianas puede apoyar planes con dama y enroque largo.',
+  '…e6 refuerza d5 y abre la diagonal del alfil de f8. Las negras preparan un desarrollo sólido y contrajuego central.',
+  'Dd2 conecta ideas de coordinación y puede preparar enroque largo. Antes de comprometer el rey, conviene comprobar las amenazas del rival.',
+  '…Ae7 completa el desarrollo y prepara el enroque corto, priorizando la seguridad del rey.'
+ ],
+ french:[
+  '1.e4 ocupa el centro y abre líneas para desarrollar el alfil y la dama. Las blancas reclaman espacio desde el primer movimiento.',
+  '…e6 prepara …d5 y construye la Defensa Francesa. Las negras desafían el centro, aunque el alfil de c8 puede quedar algo limitado.',
+  'd4 establece un centro de dos peones y gana espacio. Las blancas deben estar preparadas para la ruptura …d5.',
+  '…d5 ataca directamente e4 y plantea la tensión central característica de la Francesa.',
+  'Cc3 desarrolla una pieza y defiende e4. Las blancas aumentan el control central, aunque deben decidir cómo responder a …dxe4.',
+  '…Cf6 desarrolla atacando e4. Las negras aumentan la presión sobre el centro y obligan a las blancas a tomar una decisión.',
+  'e5 gana espacio y expulsa al caballo de f6. La contrapartida es que el centro queda más cerrado y las negras buscarán romperlo con …c5.',
+  '…Cd7 se retira a una casilla desde la que puede apoyar …c5 y reorganizar las piezas. Las negras preparan atacar la cadena de peones blanca.',
+  'f4 sostiene el peón avanzado e5 y refuerza el espacio en el flanco de rey. También puede preparar planes de ataque, pero debilita algunas casillas.',
+  '…c5 ataca la base del centro blanco en d4. En la Francesa, esta ruptura es esencial para liberar las piezas negras.',
+  'Cf3 desarrolla otra pieza y refuerza d4. Las blancas deben mantener el centro sin descuidar el desarrollo.',
+  '…Cc6 aumenta la presión sobre d4 y desarrolla una pieza. Las negras concentran sus esfuerzos en desafiar la cadena central.'
+ ],
+ caro:[
+  '1.e4 ocupa el centro y abre líneas para desarrollar piezas. Las blancas reclaman espacio y preparan d4.',
+  '…c6 prepara …d5 con apoyo del peón c. La Caro-Kann busca un centro sólido y, a menudo, un desarrollo más cómodo del alfil de c8 que en la Francesa.',
+  'd4 ocupa el centro junto a e4. Las blancas ganan espacio y plantean la tensión central.',
+  '…d5 desafía e4 de inmediato. Las negras establecen la estructura característica de la Caro-Kann.',
+  'Cc3 desarrolla y defiende e4. Las blancas sostienen el centro y aumentan la presión sobre d5.',
+  '…dxe4 cambia el peón d por el peón e para cuestionar el centro blanco. Las negras buscan una estructura sólida y desarrollo fluido.',
+  'Cxe4 recupera el peón desarrollando el caballo hacia una casilla central activa. Las blancas mantienen presencia en el centro.',
+  '…Af5 desarrolla el alfil fuera de la cadena de peones antes de cerrar la posición. Esta es una de las ideas estratégicas importantes de la Caro-Kann.',
+  'Cg3 ataca el alfil de f5 y gana un tiempo para reorganizar el caballo. Las blancas intentan cuestionar el desarrollo negro.',
+  '…Ag6 conserva el alfil en una diagonal útil y evita cambiarlo por el caballo sin necesidad.',
+  'Cf3 desarrolla otra pieza, controla casillas centrales y prepara el enroque. Las blancas deben completar el desarrollo antes de iniciar operaciones.',
+  '…Cd7 desarrolla y refuerza el control central. Las negras preparan completar el desarrollo y coordinar sus piezas.'
+ ]
+};
+function openingMoveExplanation(coach,playedSan,bestSan){
+ const line=openingRepertoires[coach?.id]||[],history=game.history(),ply=history.length-1;
+ const expected=line[ply],lesson=openingMoveLessons[coach?.id]?.[ply];
+ if(expected===playedSan&&lesson)return 'IDEA DE ESTA JUGADA · '+lesson;
+ const openingIdeas={
+  spanish:'En la Española, la prioridad es desarrollar con ritmo, mantener la presión sobre el centro y decidir cuándo cambiar o conservar el alfil de b5.',
+  sicilian:'En la Siciliana, las blancas suelen buscar espacio y actividad en el centro; las negras contrajuegan con rupturas como …d5 o …b5 y presión sobre e4.',
+  french:'En la Francesa, la lucha gira alrededor de la cadena central: las blancas suelen conservar espacio y las negras atacan su base con …c5 y, a veces, …f6.',
+  caro:'En la Caro-Kann, las negras buscan una estructura sólida y liberar el alfil de c8; las blancas intentan aprovechar su espacio y actividad de piezas.'
+ };
+ let text='IDEA DE LA APERTURA · '+(openingIdeas[coach?.id]||coach?.concept||'Desarrolla las piezas y lucha por el centro.');
+ if(expected)text+=' La línea de referencia proponía '+expected+'.';
+ if(bestSan)text+=' Stockfish considera '+bestSan+' la alternativa más precisa en esta posición.';
+ text+=' Tu elección puede ser jugable aunque se aparte de la teoría: comprueba qué casillas, piezas o tiempos cambian.';
+ return text;
+}
 function requestOpeningAnalysis(fen){
  return loadStockfish().then(()=>new Promise((resolve,reject)=>{
   const start=()=>{
@@ -236,12 +314,14 @@ async function openingCoachAfterMove(move,task){
   else if(before.scoreCp===null||after.scoreCp===null)rating={label:'SIN EVALUACIÓN',color:'warn',reason:'El motor no ha devuelto una evaluación completa. No voy a inventar una nota para esta jugada.'};
   else rating=openingRating(Math.max(0,before.scoreCp+after.scoreCp));
   const loss=before.scoreCp===null||after.scoreCp===null?null:Math.max(0,before.scoreCp+after.scoreCp);
-  const record={san:playedSan,rating:rating.label,loss,bestSan,reason:rating.reason};
+  const plan=openingMoveExplanation(coach,playedSan,bestSan);
+  const record={san:playedSan,rating:rating.label,loss,bestSan,reason:rating.reason,plan};
   coach.records.push(record);
   let detail=rating.reason;
   if(bestSan&&bestSan!==playedSan)detail+=' La alternativa preferida por Stockfish era '+bestSan+'.';
   else if(bestSan)detail+=' Coincide con la primera opción del motor ('+bestSan+').';
   if(loss!==null)detail+=' Pérdida estimada: '+Math.round(loss)+' centipeones.';
+  detail+=' '+plan;
   document.getElementById('feedback').textContent=rating.label+' · '+detail;
   if(game.isGameOver()){coach.thinking=false;finishOpeningCoach();return}
   const bookSan=openingBookReply(coach);
@@ -256,7 +336,7 @@ async function openingCoachAfterMove(move,task){
   lastMove={from:reply.from,to:reply.to};coach.thinking=false;renderBoard();
   const number=coach.records.length,historyNow=game.history(),stillInBook=!!openingRepertoires[coach.id]&&historyNow.every((san,i)=>san===openingRepertoires[coach.id][i]);
   const bookNote=replySource==='línea de referencia'?' La respuesta sigue la línea de referencia de '+coach.title+'.':(stillInBook?'':' Te has apartado de la línea principal; desde aquí Stockfish elige la respuesta más fuerte para la posición.');
-  document.getElementById('taskText').textContent='MOVIMIENTO '+number+' · '+rating.label+'\\n\\nTu jugada: '+playedSan+'\\nMejor alternativa del motor: '+(bestSan||'No disponible')+'\\n\\n'+detail+'\\n\\nRESPUESTA DEL RIVAL · '+reply.san+' ('+replySource+')'+bookNote+'\\n\\nIDEA DE LA APERTURA · '+coach.concept;
+  document.getElementById('taskText').textContent='MOVIMIENTO '+number+' · '+rating.label+'\\n\\nTu jugada: '+playedSan+'\\nMejor alternativa del motor: '+(bestSan||'No disponible')+'\\n\\n'+detail+'\\n\\nRESPUESTA DEL RIVAL · '+reply.san+' ('+replySource+')'+bookNote+'\\n\\nPLAN PARA LAS PRÓXIMAS JUGADAS · Desarrolla las piezas que siguen en casa, controla las rupturas centrales del rival y prepara la seguridad del rey. No repitas movimientos sin un motivo concreto.';
   if(game.isGameOver())finishOpeningCoach();
   else document.getElementById('feedback').textContent=rating.label+'. El rival responde '+reply.san+(replySource==='línea de referencia'?' siguiendo la apertura.':' con Stockfish.');
  }catch(error){
@@ -280,7 +360,7 @@ function finishOpeningCoach(){
  const labels=['MUY BUENA','BUENA JUGADA','IMPRECISIÓN','ERROR','ERROR GRAVE','SIN EVALUACIÓN','JUGADA DECISIVA'];
  labels.forEach(label=>{if(counts[label]){const item=document.createElement('div');item.className='opening-coach-summary-item';const b=document.createElement('b');b.textContent=label+' · '+counts[label];item.appendChild(b);stats.appendChild(item)}});
  const recent=document.createElement('div');recent.className='opening-coach-summary-list';
- records.slice(-5).reverse().forEach(r=>{const item=document.createElement('div');item.className='opening-coach-summary-item';const b=document.createElement('b');b.textContent=r.san+' · '+r.rating;const p=document.createElement('span');p.textContent=r.reason+(r.bestSan&&r.bestSan!==r.san?' Alternativa: '+r.bestSan+'.':'');item.append(b,p);recent.appendChild(item)});
+ records.slice(-5).reverse().forEach(r=>{const item=document.createElement('div');item.className='opening-coach-summary-item';const b=document.createElement('b');b.textContent=r.san+' · '+r.rating;const p=document.createElement('span');p.textContent=r.reason+(r.bestSan&&r.bestSan!==r.san?' Alternativa: '+r.bestSan+'.':'')+(r.plan?' '+r.plan:'');item.append(b,p);recent.appendChild(item)});
  const close=document.createElement('button');close.type='button';close.className='primary opening-coach-close';close.textContent='Volver a la academia';close.addEventListener('click',()=>{modal.remove();const stopBtn=document.getElementById('openingCoachStop');if(stopBtn)stopBtn.hidden=true;showView('lessons')});
  card.append(kicker,heading,intro,stats);
  if(records.length){const sub=document.createElement('h3');sub.textContent='Últimas decisiones';card.append(sub,recent)}
