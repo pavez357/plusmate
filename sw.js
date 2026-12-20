@@ -1,5 +1,5 @@
-const CACHE='plusmate-daily-weekly-sequences-v92';
-const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./learning-system.js?v=89','./plusmate-web.webp'];
+const CACHE='plusmate-wrong-move-explainer-v93';
+const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./learning-system.js?v=90','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
