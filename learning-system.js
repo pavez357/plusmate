@@ -170,12 +170,12 @@ window.validateTask=function(move){
  if(!expected||expected.side!=='w'){sequenceError('Se ha desajustado la secuencia de práctica. Reinicia la actividad para continuar.');return}
  if(played!==expected.uci){sequenceError('Esa jugada no sigue el plan de este ejercicio. La posición se ha restaurado. Revisa las amenazas y vuelve a intentarlo.');return}
  task.guidedIndex=index+1;
- attempts++;data.attempts++;
+ attempts++;data.attempts++;data.correct++;
  while(task.guidedIndex<steps.length&&steps[task.guidedIndex].side==='b'){
   const answer=steps[task.guidedIndex].uci;
   let reply=null;
   try{reply=game.move({from:answer.slice(0,2),to:answer.slice(2,4),promotion:answer.length>4?answer[4]:'q'})}catch(error){reply=null}
-  if(!reply){console.error('+MATE: respuesta de secuencia ilegal',item.id,answer,game.fen());sequenceError('No se pudo ejecutar la respuesta prevista del rival. Reinicia esta práctica.');return}
+  if(!reply){task.guidedIndex=index;console.error('+MATE: respuesta de secuencia ilegal',item.id,answer,game.fen());sequenceError('No se pudo ejecutar la respuesta prevista del rival. Reinicia esta práctica.');return}
   lastMove={from:reply.from,to:reply.to};task.guidedIndex++;
  }
  if(task.guidedIndex>=steps.length){
