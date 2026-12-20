@@ -166,25 +166,70 @@ window.startTask=function(kind,item){
  if(document.getElementById('taskText'))document.getElementById('taskText').textContent=(c?'PRÁCTICA GUIADA · ':'RETO DE ENTRENAMIENTO · ')+item.objective+'\n\n'+prompt+(sequence?'\n\nLa práctica tiene '+sequence.filter(step=>step.side==='w').length+' decisiones. El rival responderá automáticamente.':'');
  if(document.getElementById('feedback'))document.getElementById('feedback').textContent='No busques solo la jugada. Explica mentalmente qué amenaza, captura o plan estás viendo.';
 };
-function sequenceError(message){
+function ensureWrongMoveModal(){
+ if(document.getElementById('wrongMoveModal'))return;
+ const modal=document.createElement('div');modal.id='wrongMoveModal';modal.className='wrong-move-modal';modal.hidden=true;
+ modal.innerHTML='<div class="wrong-move-card" role="dialog" aria-modal="true" aria-labelledby="wrongMoveTitle"><div class="wrong-move-icon">↺</div><div class="wrong-move-kicker">APRENDE DEL ERROR</div><h2 id="wrongMoveTitle">Esa jugada no es la mejor</h2><p id="wrongMoveReason"></p><button type="button" class="wrong-move-continue" onclick="closeWrongMoveModal()">ENTENDIDO · VOLVER A INTENTAR</button></div>';
+ modal.addEventListener('click',e=>{if(e.target===modal)closeWrongMoveModal()});document.body.appendChild(modal);
+}
+function showWrongMoveModal(reason){
+ ensureWrongMoveModal();const modal=document.getElementById('wrongMoveModal'),body=document.getElementById('wrongMoveReason');
+ if(body)body.textContent=reason;
+ modal.hidden=false;document.body.classList.add('wrong-move-open');
+ const btn=modal.querySelector('button');if(btn)btn.focus();
+}
+window.closeWrongMoveModal=function(){
+ const modal=document.getElementById('wrongMoveModal');if(modal)modal.hidden=true;
+ document.body.classList.remove('wrong-move-open');
+};
+function explainWrongMove(item,expected){
+ const id=item?.id||'',kind=modeTask?.kind;
+ const reasons={
+  first:'En la apertura conviene desarrollar piezas y disputar el centro. Esta jugada no ayuda a controlar las casillas centrales ni a sacar tus piezas.',
+  develop:'Desarrollar los caballos y alfiles pronto permite controlar el centro y preparar el enroque. Esta jugada retrasa ese desarrollo.',
+  bishop:'El alfil debe salir a una diagonal útil y colaborar en el control del centro. Esta alternativa no desarrolla la pieza con el mismo propósito.',
+  center:'El centro es clave: si el rival captura tu peón, debes valorar si puedes recuperarlo sin perder tiempos ni material.',
+  'week1-center':'Desarrollar el caballo ataca el peón central negro y ayuda a controlar el centro. La jugada elegida no crea esa presión.',
+  'week1-knight':'Necesitas disputar el centro con peones y piezas. Avanzar d4 sostiene tu espacio y evita dejar todo el centro al rival.',
+  'week1-bishop':'El caballo negro amenaza el peón de e4. d3 lo protege y mantiene una posición central sólida.',
+  'week1-castle':'Después de enrocar, activa las torres conectándolas y llevándolas a columnas útiles. La torre de a1 necesita incorporarse al juego.',
+  'week1-break':'Cuando el rival captura en d4, comprueba si puedes recuperar el peón con una pieza. Dejarlo sin respuesta supone perder material.',
+  'week1-tactic':'Primero aprovecha la pieza indefensa o la dama expuesta; después busca jaques útiles. No des un jaque que permita al rival escapar sin ganar material.',
+  queen:'La dama negra está expuesta en la columna e. Capturarla gana material; una jugada tranquila dejaría pasar esa oportunidad.',
+  'bishop-prize':'El alfil negro está atacable por tu torre. Capturarlo gana una pieza; no ignores una pieza rival que puedes tomar sin peligro.',
+  'rook-prize':'La torre negra está en la misma columna que tu torre. Capturarla gana material; no dejes pasar una captura clara.'
+ };
+ if(reasons[id])return reasons[id];
+ const prompt=expected?.prompt;
+ if(prompt)return 'La idea de este ejercicio es: '+prompt+' La jugada elegida no cumple ese objetivo. Antes de mover, revisa jaques, capturas y amenazas.';
+ return 'La jugada no cumple el objetivo de la posición. Antes de mover, comprueba qué amenaza el rival, qué piezas están indefensas y si existe una captura o jaque mejor.';
+}
+function sequenceError(message,reason){
  if(typeof game!=='undefined'&&game)game.undo();
  lastMove=null;selected=null;legalTargets=[];firstTry=false;attempts++;data.attempts++;data.streak=0;
  save();renderBoard();
  const feedback=document.getElementById('feedback');if(feedback)feedback.textContent=message;
+ if(reason)showWrongMoveModal(reason);
 }
 window.validateTask=function(move){
  const task=modeTask,kind=task?.kind,item=task?.item;
- if(!task||!item||!task.guidedSequence){originalValidateTask(move);if(taskDone&&item&&kind)recordLearningSuccess(kind,item);return}
+ if(!task||!item||!task.guidedSequence){
+  const expected=task?.item?.uci,played=move.from+move.to+(move.promotion||'');
+  originalValidateTask(move);
+  if(taskDone&&item&&kind)recordLearningSuccess(kind,item);
+  else if(expected&&played!==expected)showWrongMoveModal(explainWrongMove(item,null));
+  return;
+ }
  const steps=task.guidedSequence,index=task.guidedIndex||0,expected=steps[index],played=move.from+move.to+(move.promotion||'');
- if(!expected||expected.side!=='w'){sequenceError('Se ha desajustado la secuencia de práctica. Reinicia la actividad para continuar.');return}
- if(played!==expected.uci){sequenceError('Esa jugada no sigue el plan de este ejercicio. La posición se ha restaurado. Revisa las amenazas y vuelve a intentarlo.');return}
+ if(!expected||expected.side!=='w'){sequenceError('Se ha desajustado la secuencia de práctica. Reinicia la actividad para continuar.','La secuencia de movimientos no está en el paso esperado. Reinicia el ejercicio para recuperar la posición inicial.');return}
+ if(played!==expected.uci){sequenceError('La posición se ha restaurado. Revisa la explicación y vuelve a intentarlo.',explainWrongMove(item,expected));return}
  task.guidedIndex=index+1;
  attempts++;data.attempts++;data.correct++;
  while(task.guidedIndex<steps.length&&steps[task.guidedIndex].side==='b'){
   const answer=steps[task.guidedIndex].uci;
   let reply=null;
   try{reply=game.move({from:answer.slice(0,2),to:answer.slice(2,4),promotion:answer.length>4?answer[4]:'q'})}catch(error){reply=null}
-  if(!reply){task.guidedIndex=index;console.error('+MATE: respuesta de secuencia ilegal',item.id,answer,game.fen());sequenceError('No se pudo ejecutar la respuesta prevista del rival. Reinicia esta práctica.');return}
+  if(!reply){task.guidedIndex=index;console.error('+MATE: respuesta de secuencia ilegal',item.id,answer,game.fen());sequenceError('No se pudo ejecutar la respuesta prevista del rival. Reinicia esta práctica.','La respuesta automática del rival no era legal en esta posición. Reinicia el ejercicio; no se ha registrado como error tuyo.');return}
   lastMove={from:reply.from,to:reply.to};task.guidedIndex++;
  }
  if(task.guidedIndex>=steps.length){
@@ -194,14 +239,14 @@ window.validateTask=function(move){
   if(taskDone&&item&&kind)recordLearningSuccess(kind,item);
   return;
  }
- save();
- renderBoard();
+ save();renderBoard();
  const nextNumber=steps.slice(0,task.guidedIndex).filter(step=>step.side==='w').length+1;
  const nextStep=steps[task.guidedIndex],taskText=document.getElementById('taskText');
  if(taskText)taskText.textContent='PASO '+nextNumber+' · '+(nextStep?.prompt||'Analiza la nueva posición y elige una continuación segura.')+'\n\nEl rival ha respondido. Calcula antes de mover.';
  const feedback=document.getElementById('feedback');
  if(feedback)feedback.textContent='Buena decisión. El rival ha respondido; vuelve a calcular antes de mover.';
 };
+
 const originalRenderAuthState=window.renderAuthState;
 if(originalRenderAuthState)window.renderAuthState=function(user){originalRenderAuthState(user);cloudLoadFor='';cloudLearning=null;if(user)loadCloudLearning();else{cloudLearning=null;renderCompetencyPanel()}};
 window.openLearningLesson=openLearningLesson;window.closeLearningLesson=closeLearningLesson;window.renderLessons=renderLessons;window.renderPuzzles=renderPuzzles;window.renderWeekly=renderWeekly;
