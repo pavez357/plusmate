@@ -46,13 +46,13 @@ function renderLessons(){
  const done=mergedLessons(),host=document.getElementById('lessonCards');if(!host)return;
  const roadmap=document.getElementById('learningRoadmap');
  if(roadmap)roadmap.innerHTML=curriculum.map(stage=>{
-  const stageLessons=Object.entries(lessonContent).filter(([id,c])=>c.stage===stage.id);
-  const completed=stageLessons.filter(([id])=>done.includes(id)).length;
-  const future=stage.id!=='start'&&stage.id!=='safe'&&stage.id!=='solid'&&stageLessons.length===0;
-  return '<article class="roadmap-stage '+(future?'roadmap-future':'')+'"><div class="roadmap-range">'+stage.range+' Elo orientativo</div><h3>'+esc(stage.title)+'</h3><p>'+esc(stage.goal)+'</p><div class="roadmap-progress"><i style="width:'+(stageLessons.length?completed/stageLessons.length*100:0)+'%"></i></div><small>'+(future?'Temario avanzado en preparación':completed+' / '+stageLessons.length+' temas introductorios practicados')+'</small></article>';
+  const stageLessons=lessons.filter(item=>lessonContent[item.id]?.stage===stage.id);
+  const completed=stageLessons.filter(item=>done.includes(item.id)).length;
+  const future=stageLessons.length===0;
+  return '<article class="roadmap-stage '+(future?'roadmap-future':'')+'"><div class="roadmap-range">'+stage.range+' Elo orientativo</div><h3>'+esc(stage.title)+'</h3><p>'+esc(stage.goal)+'</p><div class="roadmap-progress"><i style="width:'+(stageLessons.length?completed/stageLessons.length*100:0)+'%"></i></div><small>'+(future?'Temario avanzado en preparación':completed+' / '+stageLessons.length+' temas practicados')+'</small></article>';
  }).join('');
- host.innerHTML=Object.entries(lessons).map(([id,c])=>{
-  const item=(lessons||[]).find(x=>x.id===id);if(!item)return '';
+ host.innerHTML=lessons.map(item=>{
+  const id=item.id,c=lessonContent[id];if(!c)return '';
   const complete=done.includes(id),stage=curriculum.find(x=>x.id===c.stage);
   return '<article class="lesson-card learning-lesson-card"><div class="big">'+esc(item.icon)+'</div><span class="pill">'+esc(stage?stage.range+' Elo · '+stage.title:c.stage)+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.desc)+'</p><div class="learning-card-key">'+esc(c.key)+'</div><div class="learning-card-meta"><span>'+esc(skillNames[c.skill])+'</span><span>'+(complete?'PRACTICADA':'LECCIÓN GUIADA')+'</span></div><button class="primary" onclick="openLearningLesson(\''+id+'\')">'+(complete?'Repasar tema':'Estudiar y practicar')+'</button></article>';
  }).join('');
