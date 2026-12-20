@@ -80,7 +80,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
 </style>
 </head>
 <body>
-<div class="build-watermark" aria-hidden="true">v0.88</div>
+<div class="build-watermark" aria-hidden="true">v0.89</div>
 <div class="app">
 <aside class="sidebar">
  <div class="brand brand-image" role="button" tabindex="0" aria-label="Volver a Inicio" onclick="showView('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showView('home')}"><img class="brand-logo-image" src="plusmate-web.webp?v=59" alt="Símbolo de caballo y dama"/></div>
@@ -1026,7 +1026,7 @@ function initXMate(){try{if(typeof Chess==='undefined')throw new Error('El motor
 initSupabaseAuth();
 if(typeof Chess!=='undefined'){initXMate();showView('home')}else{$('feedback').textContent='No se ha podido cargar el motor local de ajedrez. Recarga la página.'}
 </script>
-<script src="./learning-system.js?v=88"></script>
+<script src="./learning-system.js?v=89"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
