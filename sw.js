@@ -1,4 +1,4 @@
-const CACHE='plusmate-learning-system-v85';
+const CACHE='plusmate-learning-navigation-v86';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./learning-system.js?v=85','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
