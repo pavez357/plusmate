@@ -1,4 +1,4 @@
-/* +MATE Learning System v0.84
+/* +MATE Learning System v0.88
    Academy = guided learning; challenges = deliberate practice; review = transfer to real games.
    This layer preserves the existing chess board and legal-move engine.
 */
