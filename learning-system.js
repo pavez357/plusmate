@@ -139,6 +139,7 @@ function startOpeningCoach(id,side){
  const item={...base,fen:'start',uci:'',objective:'Juega libremente esta apertura desde la posición inicial. Stockfish responderá y el entrenador valorará cada decisión.',why:'Sesión de apertura finalizada.'};
  window.startTask('lesson',item);
  if(!modeTask)return;
+ taskReturnView='lessons';const returnBtn=document.getElementById('taskReturnBtn');if(returnBtn)returnBtn.textContent='← Volver a la academia';
  modeTask.guidedSequence=null;
  const c=lessonContent[id];
  modeTask.openingCoach={id,side,thinking:false,records:[],beforeFen:null,finished:false,title:base.title,concept:c?.key||'Desarrolla tus piezas, lucha por el centro y mantén seguro al rey.'};
@@ -342,6 +343,21 @@ window.clickSquare=function(square){
 window.returnFromTask=function(){
  if(modeTask?.openingCoach){finishOpeningCoach();return}
  if(typeof originalReturnFromTask==='function')originalReturnFromTask();
+};
+const originalRestartActivity=window.restartActivity;
+const originalShowHint=window.showHint;
+window.restartActivity=function(){
+ const coach=modeTask?.openingCoach;
+ if(coach){startOpeningCoach(coach.id,coach.side);return}
+ if(typeof originalRestartActivity==='function')originalRestartActivity();
+};
+window.showHint=function(){
+ const coach=modeTask?.openingCoach;
+ if(coach){
+  document.getElementById('feedback').textContent='Pista: revisa primero los jaques, después las capturas y las amenazas. '+coach.concept;
+  return;
+ }
+ if(typeof originalShowHint==='function')originalShowHint();
 };
 const originalStartTask=window.startTask;
 const originalValidateTask=window.validateTask;
