@@ -889,19 +889,47 @@ async function captureReviewSheet(){
 async function processReviewSheetFile(input){
  const file=input.files?.[0];if(file)await readReviewSheetImage(file);input.value='';
 }
+async function reviewOcrTextToPgn(raw){
+ const cleaned=String(raw||'').replace(/\r/g,'\n').replace(/[|]/g,'1').replace(/[‐‑‒–—]/g,'-');
+ const tokens=cleaned.split(/\s+/).map(t=>t.trim()).filter(Boolean);
+ const gameFromSheet=new Chess();let accepted=0,failed='';
+ for(let token of tokens){
+  token=token.replace(/^\d+\.(?:\.\.)?/,'').replace(/^\d+\.+/,'').replace(/^[,;:]+|[,;:]+$/g,'');
+  if(!token||/^\d+$/.test(token)||/^(1-0|0-1|1\/2-1\/2|\*)$/.test(token))continue;
+  if(/^\[/.test(token)||/^\w+\]$/.test(token)||/^(white|black|event|date|round|site|result)$/i.test(token))continue;
+  token=token.replace(/[!?]+$/g,'').replace(/[+#]+$/g,'');
+  token=token.replace(/^[“”"']|[“”"']$/g,'');
+  if(!token)continue;
+  const variants=[token,token.replace(/^([CTADR])/,c=>({C:'N',T:'R',A:'B',D:'Q',R:'K'}[c])),token.replace(/0/g,'O'),token.replace(/[x×]/g,'x')];
+  let move=null;
+  for(const candidate of variants){try{move=gameFromSheet.move(candidate,{sloppy:true});if(move)break}catch(_){}}
+  if(!move){failed=token;break}
+  accepted++;
+ }
+ return {pgn:accepted?gameFromSheet.pgn():'',accepted,failed,complete:!failed&&accepted>0};
+}
 async function readReviewSheetImage(file){
  if(!file.type.startsWith('image/')){reviewSetFeedback('Selecciona una fotografía JPG, PNG o WebP.',true);return}
  if(file.size>15*1024*1024){reviewSetFeedback('La imagen no puede superar los 15 MB.',true);return}
- reviewSetFeedback('Leyendo la planilla… El reconocimiento puede tardar un poco.');
+ reviewSetFeedback('Leyendo la planilla… Primero se reconoce el texto y después se comprueba cada jugada sobre el tablero.');
  try{
   const worker=await reviewOcrEngine();
   const result=await worker.recognize(file);
-  const text=(result.data?.text||'').replace(/\r/g,'\n').replace(/[|]/g,'1').trim();
-  if(!text)throw new Error('No se ha podido reconocer texto. Prueba con una foto más nítida y recta.');
-  $('reviewPgnInput').value=text;
-  reviewSetFeedback('Texto reconocido. Revisa y corrige las jugadas en el cuadro de texto y después pulsa «Cargar partida». La escritura manuscrita puede producir errores.');
-  $('reviewPgnInput').scrollIntoView({behavior:'smooth',block:'center'});
- }catch(error){reviewSetFeedback('No se pudo leer la planilla: '+(error.message||error),true)}
+  const raw=(result.data?.text||'').trim();
+  if(!raw)throw new Error('No se ha podido reconocer texto. Prueba con una foto más nítida, recta y bien iluminada.');
+  const parsed=reviewOcrTextToPgn(raw);
+  $('reviewPgnInput').value=parsed.pgn||raw;
+  if(parsed.complete){
+   loadReviewPGN('scoresheet');
+   reviewSetFeedback('¡Planilla interpretada! Se han reconstruido '+parsed.accepted+' medias jugadas legales. Revisa la partida y corrige cualquier posible error de lectura.');
+  }else if(parsed.accepted>=2){
+   loadReviewPGN('scoresheet');
+   reviewSetFeedback('He reconstruido '+parsed.accepted+' medias jugadas legales. No he podido interpretar con seguridad «'+parsed.failed+'». Revisa la foto y completa/corrige la notación antes de continuar.',true);
+  }else{
+   reviewSetFeedback('La foto se ha leído, pero no he podido convertir el texto en jugadas legales. El texto reconocido queda disponible para corregirlo. La escritura manuscrita y algunas planillas pueden necesitar revisión manual.',true);
+   $('reviewPgnInput').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+ }catch(error){reviewSetFeedback('No se pudo procesar la planilla: '+(error.message||error),true)}
 }
 function loadReviewPGN(source='external',persist=true){
  const pgn=$('reviewPgnInput').value.trim();if(!pgn){reviewSetFeedback('Pega una partida PGN o selecciona un archivo.',true);return}
