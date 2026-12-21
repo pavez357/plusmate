@@ -849,7 +849,7 @@ function loadReviewPGN(source='external',persist=true){
 }
 function loadCurrentGameForReview(){if(!game||!game.history().length){reviewSetFeedback('Todavía no hay movimientos en la partida actual.',true);return}try{const pgn=game.pgn();$('reviewPgnInput').value=pgn;loadReviewPGN('plusmate');reviewSetFeedback('Partida de +MATE preparada para revisión.')}catch(error){reviewSetFeedback('No se pudo preparar la partida: '+error.message,true)}}
 let reviewFolders=[];
-async function reviewEscape(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function reviewEscape(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 async function loadReviewFolders(){
  const folderList=$('reviewFolderList'),select=$('reviewFolderSelect');
  if(!folderList||!select)return;
@@ -860,7 +860,7 @@ async function loadReviewFolders(){
  const selected=select.value;
  select.innerHTML='<option value="">Sin carpeta</option>'+reviewFolders.map(f=>'<option value="'+f.id+'">'+reviewEscape(f.name)+'</option>').join('');
  if(reviewFolders.some(f=>f.id===selected))select.value=selected;
- folderList.innerHTML=reviewFolders.length?reviewFolders.map(f=>'<div class="move-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;padding:10px"><b>📁 '+escapeHtml(f.name)+'</b><button class="soft" type="button" onclick="renameReviewFolder(\''+f.id+'\')">Renombrar</button></div>').join(''):'<p class="muted">Todavía no hay carpetas. Crea una para cada torneo o ronda.</p>';
+ folderList.innerHTML=reviewFolders.length?reviewFolders.map(f=>'<div class="move-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;padding:10px"><b>📁 '+reviewEscape(f.name)+'</b><button class="soft" type="button" onclick="renameReviewFolder(\''+f.id+'\')">Renombrar</button></div>').join(''):'<p class="muted">Todavía no hay carpetas. Crea una para cada torneo o ronda.</p>';
 }
 async function createReviewFolder(){
  if(!supabaseClient||!currentAuthUser){reviewSetFeedback('Inicia sesión para crear carpetas.',true);return}
