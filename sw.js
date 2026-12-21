@@ -1,4 +1,4 @@
-const CACHE='plusmate-game-review-evaluation-v100';
+const CACHE='plusmate-review-learning-patterns-v101';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./learning-system.js?v=96','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
