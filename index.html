@@ -80,7 +80,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
 </style>
 </head>
 <body>
-<div class="build-watermark" aria-hidden="true">v0.97</div>
+<div class="build-watermark" aria-hidden="true">v0.98</div>
 <div class="app">
 <aside class="sidebar">
  <div class="brand brand-image" role="button" tabindex="0" aria-label="Volver a Inicio" onclick="showView('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showView('home')}"><img class="brand-logo-image" src="plusmate-web.webp?v=59" alt="Símbolo de caballo y dama"/></div>
@@ -167,7 +167,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
     <div class="panel"><div class="section-head" style="margin-top:0"><h3>TABLERO DE REVISIÓN</h3><span class="pill" id="reviewMoveLabel">Posición inicial</span></div><div class="board" id="reviewBoard" aria-label="Tablero de revisión"></div><div class="controls"><button class="soft" onclick="reviewStep(-1)">← Anterior</button><button class="soft" onclick="reviewStep(1)">Siguiente →</button><button class="soft" onclick="reviewStep(0)">Inicio</button></div></div>
     <div class="panel"><h3>ENTRENADOR +MATE</h3><p id="reviewExplanation">Carga una partida para comenzar.</p><div id="reviewMoveList" class="moves"></div><button class="primary" id="reviewAnalyzeBtn" type="button" onclick="analyzeReviewGame()" style="margin-top:12px;width:100%">✦ Analizar con Stockfish</button><p class="muted" id="reviewAnalysisStatus">El entrenador estima cuánto cambia la evaluación tras cada jugada y señala errores e imprecisiones con una explicación breve.</p></div>
    </div>
-   <div class="panel" style="margin-top:14px"><h3>INFORME DE LA PARTIDA</h3><div id="reviewFindings"><p class="muted">Cuando termine el análisis aparecerán aquí los momentos importantes y qué conviene estudiar.</p></div></div>
+   <div class="panel" style="margin-top:14px"><h3>INFORME DE LA PARTIDA</h3><div id="reviewFindings"><p class="muted">Cuando termine el análisis aparecerán aquí los momentos importantes y qué conviene estudiar.</p></div><div id="reviewTrainingPlan" style="margin-top:14px"><p class="muted">Cuando acumules análisis, el entrenador detectará patrones que se repiten y propondrá qué estudiar.</p></div></div>
   </div>
  </section>
  <section class="view" id="community">
@@ -917,17 +917,48 @@ async function analyzeReviewGame(){
    if(beforeCp===null||afterCp===null)continue;
    const loss=Math.max(0,beforeCp+afterCp);
    const grade=reviewMoveGrade(loss);
-   if(loss>=60)findings.push({ply:i+1,side:played.color==='w'?'Blancas':'Negras',played:played.san,best:bestSan,loss:Math.round(loss),grade,fen:beforeFen});
+   if(loss>=60){const theme=reviewFindingTheme({played:played.san,best:bestSan});findings.push({ply:i+1,side:played.color==='w'?'Blancas':'Negras',played:played.san,best:bestSan,bestUci:before.uci,theme:theme.id,loss:Math.round(loss),grade,fen:beforeFen});}
   }
   const shown=findings.slice(0,30);
   $('reviewFindings').innerHTML='<p><b>Evaluación completada.</b> Se han evaluado '+work+' medias jugadas. Se señalan '+findings.length+' decisiones que perdieron al menos 0,60 peones de evaluación.</p>'+(shown.length?shown.map(f=>'<div class="turn" style="margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px"><b>Jugada '+f.ply+' · '+f.side+': '+f.played+'</b><p style="margin:6px 0;color:'+f.grade.color+'"><b>'+f.grade.label+'</b> · pérdida estimada '+(f.loss/100).toFixed(2)+'</p><p class="muted" style="margin:5px 0">'+f.grade.reason+'</p><p class="muted" style="margin:5px 0">Alternativa principal del motor: <b>'+f.best+'</b>.</p><button class="soft" onclick="reviewGoTo('+f.ply+')">Ver posición anterior</button></div>').join(''):'<p class="muted">No se han encontrado pérdidas de evaluación superiores al umbral en las jugadas revisadas. Eso no significa que todas sean perfectas: el análisis es orientativo.</p>')+'<p class="muted">Las etiquetas se basan en la pérdida estimada de evaluación del motor, no solo en que la jugada sea distinta de su primera opción. El análisis actual revisa hasta 40 medias jugadas.</p>';
   $('reviewAnalysisStatus').textContent='Análisis terminado'+(reviewMoves.length>work?'. Se revisaron las primeras '+work+' medias jugadas por tiempo de cálculo.':'.');
-  if(reviewRecordId&&supabaseClient&&currentAuthUser){const {error:saveError}=await supabaseClient.from('player_games').update({analysis:{reviewed_ply_count:work,findings},analyzed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',reviewRecordId).eq('user_id',currentAuthUser.id);if(saveError)console.warn('+MATE: no se pudo guardar el análisis',saveError);}
+  if(reviewRecordId&&supabaseClient&&currentAuthUser){const {error:saveError}=await supabaseClient.from('player_games').update({analysis:{reviewed_ply_count:work,findings},analyzed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',reviewRecordId).eq('user_id',currentAuthUser.id);if(saveError)console.warn('+MATE: no se pudo guardar el análisis',saveError);else renderReviewTrainingPlan();}
  }catch(error){$('reviewAnalysisStatus').textContent='No se pudo completar el análisis: '+error.message;$('reviewFindings').innerHTML='<p class="muted">El análisis se ha detenido. Puedes volver a intentarlo.</p>'}
  finally{reviewAnalyzing=false;btn.disabled=false;btn.textContent='↻ Repetir análisis con Stockfish'}
 }
 
-function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('pageTitle').textContent=({home:'Panel de control',play:'Zona de juego',lessons:'Academia',puzzles:'Desafíos tácticos',profile:'Mi progreso',settings:'Ajustes',community:'Comunidad',review:'Analizar partidas'})[v];if(v==='lessons')renderLessons();if(v==='puzzles')renderPuzzles();if(v==='profile')renderProgress();if(v==='community')loadCommunity();if(v==='review'){renderReviewBoard();loadReviewHistory()}window.scrollTo({top:0,behavior:'smooth'})}
+function reviewFindingTheme(f){
+ const best=String(f.best||'');
+ if(/[+#]/.test(best))return {id:'checks',title:'Visión de jaques y amenazas',lesson:'mate',advice:'Antes de mover, revisa todos los jaques y amenazas directas disponibles.'};
+ if(best.includes('x')&&!String(f.played||'').includes('x'))return {id:'captures',title:'Capturas y material',lesson:'capture',advice:'Comprueba qué piezas están atacadas y si puedes ganar material sin dejar otra pieza indefensa.'};
+ if(best==='O-O'||best==='O-O-O')return {id:'king',title:'Seguridad del rey y enroque',lesson:'castle',advice:'Prioriza poner a salvo el rey y conectar las torres cuando la posición lo permita.'};
+ return {id:'planning',title:'Plan y precisión de las jugadas',lesson:'center',advice:'Compara la actividad de tus piezas, el control del centro y las amenazas del rival antes de elegir un plan.'};
+}
+async function renderReviewTrainingPlan(){
+ const panel=$('reviewTrainingPlan');if(!panel)return;
+ if(!supabaseClient||!currentAuthUser){panel.innerHTML='<h3>ENTRENADOR PERSONAL · TUS PATRONES</h3><p class="muted">Inicia sesión y guarda varios análisis para que +MATE pueda detectar errores que se repiten entre partidas.</p>';return}
+ panel.innerHTML='<h3>ENTRENADOR PERSONAL · TUS PATRONES</h3><p class="muted">Buscando patrones en tus partidas analizadas…</p>';
+ const {data:rows,error}=await supabaseClient.from('player_games').select('analysis,created_at').eq('user_id',currentAuthUser.id).not('analysis','is',null).order('created_at',{ascending:false}).limit(30);
+ if(error){panel.innerHTML='<h3>ENTRENADOR PERSONAL · TUS PATRONES</h3><p class="muted">No se ha podido consultar el historial de análisis. '+String(error.message||'')+'</p>';return}
+ const counts={};let analyzed=0;
+ (rows||[]).forEach(row=>{
+  const fs=row.analysis&&Array.isArray(row.analysis.findings)?row.analysis.findings:[];
+  if(!fs.length)return;analyzed++;
+  const seen=new Set();
+  fs.forEach(f=>{const theme=reviewFindingTheme(f);if(!counts[theme.id])counts[theme.id]={...theme,count:0,games:0};counts[theme.id].count++;seen.add(theme.id)});
+  seen.forEach(id=>counts[id].games++);
+ });
+ const patterns=Object.values(counts).filter(x=>x.games>=2||x.count>=3).sort((a,b)=>b.games-a.games||b.count-a.count);
+ if(!analyzed){panel.innerHTML='<h3>ENTRENADOR PERSONAL · TUS PATRONES</h3><p class="muted">Todavía no hay suficientes partidas analizadas. Guarda y analiza varias partidas; entonces podremos distinguir un fallo puntual de una debilidad que se repite.</p>';return}
+ if(!patterns.length){panel.innerHTML='<h3>ENTRENADOR PERSONAL · TUS PATRONES</h3><p class="muted">Ya hay '+analyzed+' partida(s) analizada(s), pero todavía no aparece un patrón repetido. Sigue guardando partidas para que el diagnóstico sea más fiable.</p>';return}
+ panel.innerHTML='<h3>ENTRENADOR PERSONAL · DEBILIDADES QUE SE REPITEN</h3><p class="muted">Basado en '+analyzed+' partidas analizadas guardadas. No confundimos un error aislado con una debilidad habitual.</p>'+patterns.map(p=>'<div class="turn" style="margin:9px 0;padding:12px;border:1px solid var(--line);border-radius:12px"><b>'+p.title+'</b><p class="muted" style="margin:5px 0">'+p.games+' partidas · '+p.count+' decisiones señaladas</p><p class="muted" style="margin:5px 0">'+p.advice+'</p><button class="soft" type="button" onclick="openReviewStudyLesson(\''+p.lesson+'\')">Estudiar este tema en la academia</button></div>').join('');
+}
+function openReviewStudyLesson(id){
+ const item=lessons.find(x=>x.id===id);if(!item){showView('lessons');return}
+ taskReturnView='review';startTask('lesson',item);
+}
+
+function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('pageTitle').textContent=({home:'Panel de control',play:'Zona de juego',lessons:'Academia',puzzles:'Desafíos tácticos',profile:'Mi progreso',settings:'Ajustes',community:'Comunidad',review:'Analizar partidas'})[v];if(v==='lessons')renderLessons();if(v==='puzzles')renderPuzzles();if(v==='profile')renderProgress();if(v==='community')loadCommunity();if(v==='review'){renderReviewBoard();loadReviewHistory();renderReviewTrainingPlan()}window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 let taskReturnView='lessons';function returnFromTask(){if(!modeTask)return;const destination=taskReturnView;modeTask=null;taskDone=false;gameMode='ai';selected=null;legalTargets=[];const btn=$('taskReturnBtn');if(btn)btn.hidden=true;showView(destination)}
 function startTask(kind,item){const active=document.querySelector('.view.active')?.id;taskReturnView=(active==='lessons'||active==='puzzles')?active:'puzzles';gameResultRecorded=false;modeTask={kind,item};gameMode='task';human='w';flipped=false;undoUses=0;historyViewIndex=null;clockStarted=false;clockOn=false;clockExpired=false;clearInterval(clockTimer);seconds={w:600,b:600};updateClockDisplay();$('clockBtn').disabled=true;taskDone=false;attempts=0;firstTry=true;game=makeChess(item.fen==='start'?undefined:item.fen);if(item.uci&&item.uci.length>=4){const expectedPiece=game.get(item.uci.slice(0,2));if(expectedPiece&&game.turn()!==expectedPiece.color){const correctedFen=game.fen().split(' ');correctedFen[1]=expectedPiece.color;game=makeChess(correctedFen.join(' '));}}initialFen=game.fen();selected=null;legalTargets=[];lastMove=null;$('taskTitle').textContent=kind==='lesson'?'OBJETIVO DE LECCIÓN':'OBJETIVO DEL DESAFÍO';$('taskText').textContent=item.objective;$('feedback').textContent='Selecciona la pieza y realiza tu movimiento.';$('gameStatus').textContent=kind==='lesson'?'Lección':'Desafío';const returnBtn=$('taskReturnBtn');if(returnBtn){returnBtn.hidden=false;returnBtn.textContent='← Volver a '+(taskReturnView==='lessons'?'la academia':'los desafíos')}showView('play');renderBoard()}
