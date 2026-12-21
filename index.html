@@ -892,7 +892,7 @@ async function processReviewSheetFile(input){
 async function reviewOcrTextToPgn(raw){
  const cleaned=String(raw||'').replace(/\r/g,'\n').replace(/[|]/g,'1').replace(/[‐‑‒–—]/g,'-');
  const tokens=cleaned.split(/\s+/).map(t=>t.trim()).filter(Boolean);
- const gameFromSheet=new Chess();let accepted=0,failed='';
+ const gameFromSheet=new Chess();let accepted=0,failed='',started=false;
  for(let token of tokens){
   token=token.replace(/^\d+\.(?:\.\.)?/,'').replace(/^\d+\.+/,'').replace(/^[,;:]+|[,;:]+$/g,'');
   if(!token||/^\d+$/.test(token)||/^(1-0|0-1|1\/2-1\/2|\*)$/.test(token))continue;
@@ -903,8 +903,8 @@ async function reviewOcrTextToPgn(raw){
   const variants=[token,token.replace(/^([CTADR])/,c=>({C:'N',T:'R',A:'B',D:'Q',R:'K'}[c])),token.replace(/0/g,'O'),token.replace(/[x×]/g,'x')];
   let move=null;
   for(const candidate of variants){try{move=gameFromSheet.move(candidate,{sloppy:true});if(move)break}catch(_){}}
-  if(!move){failed=token;break}
-  accepted++;
+  if(!move){if(!started)continue;failed=token;break}
+  started=true;accepted++;
  }
  return {pgn:accepted?gameFromSheet.pgn():'',accepted,failed,complete:!failed&&accepted>0};
 }
