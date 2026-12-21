@@ -125,12 +125,31 @@ function injectOpeningStyles(){
  style.textContent='.opening-coach-modal{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,5,16,.9);backdrop-filter:blur(9px);overflow-y:auto}.opening-coach-card{position:relative;width:min(100%,440px);max-height:calc(100dvh - 36px);overflow-y:auto;padding:22px;border:1px solid #8061c8;border-radius:20px;background:linear-gradient(145deg,#17132b,#0d1328);box-shadow:0 20px 70px #0009;color:#f5f0ff}.opening-coach-card h2{margin:4px 0 10px}.opening-coach-card p{color:#c9c1df;line-height:1.55}.opening-coach-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.opening-coach-actions button,.opening-coach-close{min-height:50px;width:100%;margin-top:12px;font-weight:800}.opening-coach-summary-dismiss{position:sticky;top:0;float:right;z-index:2;width:42px;height:42px;border:1px solid #bca2ff;border-radius:12px;background:#30234f;color:#fff;font-size:25px;line-height:1;cursor:pointer}.opening-coach-summary-dismiss:focus-visible{outline:3px solid #fff;outline-offset:3px}.opening-coach-kicker{color:#bca2ff;font-size:11px;font-weight:800;letter-spacing:1.2px}.opening-coach-note{font-size:12px;color:#a9a0c4}.opening-coach-summary-list{display:grid;gap:8px;margin:14px 0}.opening-coach-summary-item{padding:10px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff08;font-size:13px}.opening-coach-summary-item b{display:block;color:#d9caff;margin-bottom:3px}.opening-coach-stop{width:100%;margin:0 0 12px;min-height:44px;border:1px solid #bca2ff!important;color:#fff!important;background:linear-gradient(110deg,#5b35a4,#315b9a)!important;font-weight:800}.opening-coach-rating{font-weight:900;color:#d7c2ff}.opening-coach-modal[hidden]{display:none!important}';
  document.head.appendChild(style);
 }
+const openingSidePlans={
+ spanish:{
+  w:'Con blancas: ocupa el centro, desarrolla con ritmo y utiliza la presión del alfil en b5 para dificultar la defensa del peón e5.',
+  b:'Con negras: aprende a responder a la Española. Cuestiona el alfil con ...a6, desarrolla con ...Cf6 y ...Ae7, y busca contrajuego sin descuidar el centro.'
+ },
+ sicilian:{
+  w:'Con blancas: construye un centro activo con d4, desarrolla piezas y busca espacio e iniciativa.',
+  b:'Con negras: la Siciliana es una defensa activa. Ataca el centro desde el flanco con ...c5, prepara rupturas como ...d5 y crea contrajuego.'
+ },
+ french:{
+  w:'Con blancas: gana espacio con e5 cuando corresponda y conserva una cadena central que tendrás que defender.',
+  b:'Con negras: desafía el centro con ...e6 y ...d5, y ataca la base de la cadena blanca con ...c5. Aprende a liberar el alfil de c8.'
+ },
+ caro:{
+  w:'Con blancas: ocupa el centro con e4 y d4, desarrolla con precisión y aprovecha el espacio.',
+  b:'Con negras: construye una estructura sólida con ...c6 y ...d5, desarrolla pronto el alfil de c8 y prepara el contrajuego central.'
+ }
+};
 function showOpeningColorPicker(id){
  injectOpeningStyles();
- const item=lessons.find(x=>x.id===id),modal=document.createElement('div');
- modal.className='opening-coach-modal';modal.id='openingColorPicker';
+ const item=lessons.find(x=>x.id===id);if(!item)return;
+ const modal=document.createElement('div');modal.className='opening-coach-modal';modal.id='openingColorPicker';
  const card=document.createElement('div');card.className='opening-coach-card';
- card.innerHTML='<div class="opening-coach-kicker">APERTURA · ENTRENAMIENTO LIBRE</div><h2>'+esc(item.title)+'</h2><p>Empiezas desde la posición inicial. Tú eliges cada jugada y Stockfish responde. Después de cada movimiento recibirás una valoración y una explicación.</p><div class="opening-coach-actions"><button type="button" class="primary" data-side="w">Jugar con blancas</button><button type="button" class="primary" data-side="b">Jugar con negras</button></div><p class="opening-coach-note">No hay una secuencia obligatoria. Puedes explorar tus propias decisiones.</p>';
+ const plans=openingSidePlans[id]||{w:'Con blancas: desarrolla las piezas y lucha por el centro.',b:'Con negras: responde al plan blanco, defiende el centro y busca contrajuego.'};
+ card.innerHTML='<div class="opening-coach-kicker">ELIGE QUÉ REPERTORIO QUIERES APRENDER</div><h2>'+esc(item.title)+'</h2><p>La misma apertura se juega de forma distinta según el color. Elige el itinerario que quieres estudiar:</p><div class="opening-coach-side-choice"><button type="button" class="primary" data-side="w"><b>♔ Aprender con blancas</b><span>'+esc(plans.w)+'</span></button><button type="button" class="primary" data-side="b"><b>♚ Aprender con negras</b><span>'+esc(plans.b)+'</span></button></div><p class="opening-coach-note">Cada recorrido tiene sus propias jugadas, explicaciones y planes. Stockfish responderá y valorará tus decisiones.</p>';
  modal.appendChild(card);modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
  card.querySelectorAll('[data-side]').forEach(btn=>btn.addEventListener('click',()=>{const side=btn.dataset.side;modal.remove();startOpeningCoach(id,side)}));
  document.body.appendChild(modal);
@@ -169,11 +188,11 @@ function startOpeningCoach(id,side){
  taskReturnView='lessons';const returnBtn=document.getElementById('taskReturnBtn');if(returnBtn)returnBtn.textContent='← Volver a la academia';
  modeTask.guidedSequence=null;
  const c=lessonContent[id];
- modeTask.openingCoach={id,side,thinking:false,records:[],beforeFen:null,finished:false,title:base.title,openingLine:openingRepertoires[id]||null,concept:c?.key||'Desarrolla tus piezas, lucha por el centro y mantén seguro al rey.'};
+ modeTask.openingCoach={id,side,thinking:false,records:[],beforeFen:null,finished:false,title:base.title,openingLine:openingRepertoires[id]||null,concept:c?.key||'Desarrolla tus piezas, lucha por el centro y mantén seguro al rey.',roleText:openingSidePlans[id]?.[side]||''};
  human=side;flipped=side==='b';taskDone=false;gameMode='task';clockStarted=false;clockOn=false;clockExpired=false;clearInterval(clockTimer);seconds={w:600,b:600};const clockButton=document.getElementById('clockBtn');if(clockButton){clockButton.disabled=false;clockButton.textContent='Ⅱ Pausar reloj';}updateClockDisplay();
  ensureOpeningCoachUi();renderBoard();
  document.getElementById('taskTitle').textContent='ENTRENAMIENTO DE APERTURA';
- document.getElementById('taskText').textContent='Juega desde la posición inicial. '+modeColorName(side)+' mueven primero. Stockfish analizará tus decisiones y responderá automáticamente.\\n\\nIDEA CLAVE · '+modeTask.openingCoach.concept;
+ document.getElementById('taskText').textContent='Juega desde la posición inicial. '+modeColorName(side)+' mueven primero. Stockfish analizará tus decisiones y responderá automáticamente.\\n\\nTU PLAN · '+modeTask.openingCoach.roleText+'\\n\\nIDEA CLAVE · '+modeTask.openingCoach.concept;
  document.getElementById('feedback').textContent=side==='w'?'Tu turno. Elige una jugada que desarrolle tus piezas y luche por el centro.':'Stockfish prepara la primera jugada con blancas…';
  if(side==='b')openingEngineStarts(modeTask);
 }
@@ -244,16 +263,11 @@ function openingMoveExplanation(coach,playedSan,bestSan){
  const line=openingRepertoires[coach?.id]||[],history=game.history(),ply=history.length-1;
  const expected=line[ply],lesson=openingMoveLessons[coach?.id]?.[ply];
  if(expected===playedSan&&lesson)return 'IDEA DE ESTA JUGADA · '+lesson;
- const openingIdeas={
-  spanish:'En la Española, la prioridad es desarrollar con ritmo, mantener la presión sobre el centro y decidir cuándo cambiar o conservar el alfil de b5.',
-  sicilian:'En la Siciliana, las blancas suelen buscar espacio y actividad en el centro; las negras contrajuegan con rupturas como …d5 o …b5 y presión sobre e4.',
-  french:'En la Francesa, la lucha gira alrededor de la cadena central: las blancas suelen conservar espacio y las negras atacan su base con …c5 y, a veces, …f6.',
-  caro:'En la Caro-Kann, las negras buscan una estructura sólida y liberar el alfil de c8; las blancas intentan aprovechar su espacio y actividad de piezas.'
- };
- let text='IDEA DE LA APERTURA · '+(openingIdeas[coach?.id]||coach?.concept||'Desarrolla las piezas y lucha por el centro.');
+ const plans=openingSidePlans[coach?.id]||{};
+ let text='PLAN DE TU COLOR · '+(plans[coach?.side]||coach?.concept||'Desarrolla tus piezas, controla el centro y busca coordinación.');
  if(expected)text+=' La línea de referencia proponía '+expected+'.';
  if(bestSan)text+=' Stockfish considera '+bestSan+' la alternativa más precisa en esta posición.';
- text+=' Tu elección puede ser jugable aunque se aparte de la teoría: comprueba qué casillas, piezas o tiempos cambian.';
+ text+=' No se trata de memorizar: entiende qué amenaza tu rival, qué pieza necesita mejorar y cuándo conviene cambiar el plan.';
  return text;
 }
 function requestOpeningAnalysis(fen){
@@ -306,8 +320,8 @@ async function openingEngineStarts(task){
   }
   if(!move)throw new Error('No se pudo ejecutar la primera jugada de la apertura.');
   lastMove={from:move.from,to:move.to};coach.thinking=false;ensureClockStarted();renderBoard();
-  document.getElementById('feedback').textContent='La apertura comienza con '+move.san+'. Ahora juegas con negras; el rival seguirá la línea '+coach.title+' mientras tus decisiones encajen con ella.';
-  document.getElementById('taskText').textContent='TU TURNO · NEGRAS\\n\\n'+coach.concept+'\\n\\nEl rival seguirá la línea de referencia de esta apertura. Si eliges otra continuación, Stockfish responderá a la posición.';
+  document.getElementById('feedback').textContent='La apertura comienza con '+move.san+'. Ahora juegas con negras. Tu objetivo es responder con el plan defensivo y de contrajuego de '+coach.title+'.';
+  document.getElementById('taskText').textContent='TU TURNO · NEGRAS\\n\\n'+coach.roleText+'\\n\\nIDEA CLAVE · '+coach.concept+'\\n\\nEl rival seguirá la línea de referencia de esta apertura. Si eliges otra continuación, Stockfish responderá a la posición.';
  }catch(error){coach.thinking=false;document.getElementById('feedback').textContent='No se ha podido iniciar el entrenador: '+error.message}
 }
 async function openingCoachAfterMove(move,task){
