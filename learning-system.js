@@ -89,7 +89,8 @@ function renderLessons(){
  host.innerHTML=lessons.map(item=>{
   const id=item.id,c=lessonContent[id];if(!c)return '';
   const complete=done.includes(id),stage=curriculum.find(x=>x.id===c.stage);
-  return '<article class="lesson-card learning-lesson-card"><div class="big">'+esc(item.icon)+'</div><span class="pill">'+esc(stage?stage.range+' Elo · '+stage.title:c.stage)+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.desc)+'</p><div class="learning-card-key">'+esc(c.key)+'</div><div class="learning-card-meta"><span>'+esc(skillNames[c.skill])+'</span><span>'+(complete?'PRACTICADA':'LECCIÓN GUIADA')+'</span></div><button class="primary" onclick="openLearningLesson(\''+id+'\')">'+(complete?'Repasar tema':'Estudiar y practicar')+'</button></article>';
+  const isOpening=openingLessonIds.has(id);
+  return '<article class="lesson-card learning-lesson-card"><div class="big">'+esc(item.icon)+'</div><span class="pill">'+esc(stage?stage.range+' Elo · '+stage.title:c.stage)+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.desc)+'</p><div class="learning-card-key">'+esc(c.key)+'</div>'+(isOpening?'<div class="learning-card-key opening-side-label">DOS RECORRIDOS · BLANCAS / NEGRAS</div>':'')+'<div class="learning-card-meta"><span>'+esc(skillNames[c.skill])+'</span><span>'+(complete?'PRACTICADA':'LECCIÓN GUIADA')+'</span></div><button class="primary" onclick="openLearningLesson(\''+id+'\')">'+(complete?'Repasar tema':'Estudiar y practicar')+'</button></article>';
  }).join('');
  renderCompetencyPanel();
 }
