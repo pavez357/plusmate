@@ -156,7 +156,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
   <div class="hero"><div><div class="eyebrow">ENTRENADOR PERSONAL</div><h2>REVISIÓN DE PARTIDAS</h2><p>Analiza partidas de +MATE o importa una partida PGN de Chess.com, Lichess, torneos u otros programas. Aprende de cada decisión.</p></div><span class="community-hero-piece">♞</span></div>
   <div class="panel" style="margin-bottom:14px">
    <h3>IMPORTAR PARTIDA</h3>
-   <p class="muted">Puedes importar un PGN, reconstruir la partida desde una planilla de papel o jugar las jugadas que recuerdes. Después podrás mover las piezas, probar alternativas y pedir explicación al entrenador.</p><div class="controls" style="margin:10px 0"><button class="soft" type="button" onclick="startManualReview()">♟ Reconstruir partida desde cero</button></div>
+   <p class="muted">Puedes importar un PGN, reconstruir la partida desde una planilla de papel o jugar las jugadas que recuerdes. Después podrás mover las piezas, probar alternativas y pedir explicación al entrenador.</p><div class="controls" style="margin:10px 0;flex-wrap:wrap"><button class="soft" type="button" onclick="startManualReview()">♟ Reconstruir partida desde cero</button><button class="primary" type="button" onclick="openReviewCamera()">📷 Fotografiar planilla</button><label class="soft" for="reviewSheetFile" style="cursor:pointer">↑ Subir foto</label><input id="reviewSheetFile" type="file" accept="image/*" capture="environment" style="display:none" onchange="processReviewSheetFile(this)"></div><p class="muted" style="font-size:12px">Fotografía o selecciona una imagen de la planilla. El reconocimiento automático es una ayuda: revisa y corrige las jugadas antes de cargar la partida, especialmente si la notación está escrita a mano.</p>
    <textarea id="reviewPgnInput" rows="7" placeholder='[Event "Mi partida"]&#10;[White "Jugador"]&#10;[Black "Rival"]&#10;&#10;1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 *' style="width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#0d1022;color:var(--text);font:12px/1.6 monospace;resize:vertical"></textarea>
    <div class="controls"><label class="soft" for="reviewPgnFile" style="cursor:pointer">↑ Elegir archivo PGN</label><input id="reviewPgnFile" type="file" accept=".pgn,text/plain" style="display:none" onchange="readReviewPGNFile(this)"><button class="primary" type="button" onclick="loadReviewPGN()">Cargar partida</button><button class="soft" type="button" onclick="loadCurrentGameForReview()">Revisar partida actual</button></div>
    <p id="reviewFeedback" class="muted" role="status" aria-live="polite">Aún no has cargado ninguna partida.</p>
@@ -233,7 +233,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
   </div></div>
   <div class="panel"><h3>PRÓXIMAS PREFERENCIAS</h3><p class="muted" style="line-height:1.7;margin-bottom:0">Tema visual · Sonidos · Notificaciones · Idioma · Privacidad del perfil.</p></div>
  </section>
-</main></div><div class="camera-modal" id="profileCameraModal" role="dialog" aria-modal="true" aria-labelledby="cameraTitle"><div class="camera-card"><div class="eyebrow">PERSONALIZA TU PERFIL</div><h2 id="cameraTitle">Haz tu fotografía</h2><video id="profileCameraVideo" autoplay playsinline muted></video><p class="muted" id="cameraFeedback">Activa la cámara para hacer tu foto.</p><div class="camera-actions"><button class="soft" type="button" id="switchProfileCameraBtn" onclick="switchProfileCamera()">↻ Cambiar cámara</button><button class="primary" type="button" onclick="captureProfilePhoto()">Hacer foto</button><button class="soft" type="button" onclick="closeProfileCamera()">Cancelar</button></div></div></div><div class="promotion-modal" id="promotionModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="promotionTitle"><div class="promotion-card"><div class="eyebrow">CORONACIÓN</div><h2 id="promotionTitle">¿En qué pieza quieres coronar?</h2><p id="promotionSubtitle">Elige tu pieza</p><div class="promotion-options"><button type="button" data-promotion="q" onclick="choosePromotion('q')" aria-label="Coronar en dama"><span class="promotion-piece">♕</span><b>Dama</b></button><button type="button" data-promotion="r" onclick="choosePromotion('r')" aria-label="Coronar en torre"><span class="promotion-piece">♖</span><b>Torre</b></button><button type="button" data-promotion="b" onclick="choosePromotion('b')" aria-label="Coronar en alfil"><span class="promotion-piece">♗</span><b>Alfil</b></button><button type="button" data-promotion="n" onclick="choosePromotion('n')" aria-label="Coronar en caballo"><span class="promotion-piece">♘</span><b>Caballo</b></button></div></div></div><div class="toast" id="toast"></div>
+</main></div><div class="camera-modal" id="reviewCameraModal" role="dialog" aria-modal="true" aria-labelledby="reviewCameraTitle"><div class="camera-card"><div class="eyebrow">REVISIÓN DE PARTIDAS</div><h2 id="reviewCameraTitle">Fotografiar planilla</h2><video id="reviewCameraVideo" autoplay playsinline muted></video><p class="muted" id="reviewCameraFeedback">Coloca la planilla completa dentro del encuadre y procura que haya buena luz.</p><div class="camera-actions"><button class="soft" type="button" onclick="switchReviewCamera()">↻ Cambiar cámara</button><button class="primary" type="button" onclick="captureReviewSheet()">Hacer foto y leer</button><button class="soft" type="button" onclick="closeReviewCamera()">Cancelar</button></div></div></div><div class="camera-modal" id="profileCameraModal" role="dialog" aria-modal="true" aria-labelledby="cameraTitle"><div class="camera-card"><div class="eyebrow">PERSONALIZA TU PERFIL</div><h2 id="cameraTitle">Haz tu fotografía</h2><video id="profileCameraVideo" autoplay playsinline muted></video><p class="muted" id="cameraFeedback">Activa la cámara para hacer tu foto.</p><div class="camera-actions"><button class="soft" type="button" id="switchProfileCameraBtn" onclick="switchProfileCamera()">↻ Cambiar cámara</button><button class="primary" type="button" onclick="captureProfilePhoto()">Hacer foto</button><button class="soft" type="button" onclick="closeProfileCamera()">Cancelar</button></div></div></div><div class="promotion-modal" id="promotionModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="promotionTitle"><div class="promotion-card"><div class="eyebrow">CORONACIÓN</div><h2 id="promotionTitle">¿En qué pieza quieres coronar?</h2><p id="promotionSubtitle">Elige tu pieza</p><div class="promotion-options"><button type="button" data-promotion="q" onclick="choosePromotion('q')" aria-label="Coronar en dama"><span class="promotion-piece">♕</span><b>Dama</b></button><button type="button" data-promotion="r" onclick="choosePromotion('r')" aria-label="Coronar en torre"><span class="promotion-piece">♖</span><b>Torre</b></button><button type="button" data-promotion="b" onclick="choosePromotion('b')" aria-label="Coronar en alfil"><span class="promotion-piece">♗</span><b>Alfil</b></button><button type="button" data-promotion="n" onclick="choosePromotion('n')" aria-label="Coronar en caballo"><span class="promotion-piece">♘</span><b>Caballo</b></button></div></div></div><div class="toast" id="toast"></div>
 <script src="./chess.js?v=59"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -842,6 +842,67 @@ async function persistReviewGame(pgn,source){
 }
 function reviewSetFeedback(message,error=false){const el=$('reviewFeedback');if(el){el.textContent=message;el.style.color=error?'#ff8b9b':'#8cecff'}}
 function readReviewPGNFile(input){const file=input.files&&input.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{$('reviewPgnInput').value=String(reader.result||'');reviewSetFeedback('Archivo cargado: '+file.name+'. Pulsa «Cargar partida».')};reader.onerror=()=>reviewSetFeedback('No se pudo leer el archivo.',true);reader.readAsText(file)}
+let reviewCameraStream=null,reviewCameraFacing='environment',reviewOcrPromise=null;
+async function reviewOcrEngine(){
+ if(reviewOcrPromise)return reviewOcrPromise;
+ reviewOcrPromise=(async()=>{
+  if(!window.Tesseract){
+   await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';script.onload=resolve;script.onerror=()=>reject(new Error('No se pudo cargar el lector OCR. Comprueba la conexión.'));document.head.appendChild(script)});
+  }
+  if(!window.Tesseract)throw new Error('El lector OCR no está disponible.');
+  const worker=await window.Tesseract.createWorker('eng');
+  return worker;
+ })().catch(error=>{reviewOcrPromise=null;throw error});
+ return reviewOcrPromise;
+}
+async function openReviewCamera(){
+ const modal=$('reviewCameraModal'),video=$('reviewCameraVideo'),feedback=$('reviewCameraFeedback');
+ if(!navigator.mediaDevices?.getUserMedia){reviewSetFeedback('Este navegador no permite abrir la cámara directamente. Usa «Subir foto».',true);return}
+ try{
+  modal.classList.add('open');feedback.textContent='Solicitando permiso para usar la cámara…';
+  reviewCameraFacing='environment';
+  reviewCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:reviewCameraFacing},width:{ideal:1920},height:{ideal:1080}}});
+  video.srcObject=reviewCameraStream;await video.play();
+  feedback.textContent='Coloca la planilla completa, recta y bien iluminada. Pulsa «Hacer foto y leer».';
+ }catch(error){closeReviewCamera();reviewSetFeedback(error.name==='NotAllowedError'?'No se concedió permiso para usar la cámara. Actívalo en los permisos del navegador.':'No se pudo abrir la cámara: '+(error.message||error),true)}
+}
+async function switchReviewCamera(){
+ if(!reviewCameraStream)return;
+ const next=reviewCameraFacing==='environment'?'user':'environment';
+ try{reviewCameraStream.getTracks().forEach(track=>track.stop());reviewCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:next},width:{ideal:1920},height:{ideal:1080}}});reviewCameraFacing=next;$('reviewCameraVideo').srcObject=reviewCameraStream;await $('reviewCameraVideo').play();$('reviewCameraFeedback').textContent=next==='user'?'Cámara frontal activa.':'Cámara trasera activa.'}
+ catch(error){$('reviewCameraFeedback').textContent='No se pudo cambiar de cámara: '+(error.message||error)}
+}
+function closeReviewCamera(){
+ if(reviewCameraStream){reviewCameraStream.getTracks().forEach(track=>track.stop());reviewCameraStream=null}
+ const video=$('reviewCameraVideo');if(video)video.srcObject=null;
+ $('reviewCameraModal')?.classList.remove('open');
+}
+async function captureReviewSheet(){
+ const video=$('reviewCameraVideo');
+ if(!video||!video.videoWidth){$('reviewCameraFeedback').textContent='La cámara todavía no está preparada.';return}
+ const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+ canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.94));
+ if(!blob){$('reviewCameraFeedback').textContent='No se pudo capturar la imagen.';return}
+ closeReviewCamera();await readReviewSheetImage(blob);
+}
+async function processReviewSheetFile(input){
+ const file=input.files?.[0];if(file)await readReviewSheetImage(file);input.value='';
+}
+async function readReviewSheetImage(file){
+ if(!file.type.startsWith('image/')){reviewSetFeedback('Selecciona una fotografía JPG, PNG o WebP.',true);return}
+ if(file.size>15*1024*1024){reviewSetFeedback('La imagen no puede superar los 15 MB.',true);return}
+ reviewSetFeedback('Leyendo la planilla… El reconocimiento puede tardar un poco.');
+ try{
+  const worker=await reviewOcrEngine();
+  const result=await worker.recognize(file);
+  const text=(result.data?.text||'').replace(/\r/g,'\n').replace(/[|]/g,'1').trim();
+  if(!text)throw new Error('No se ha podido reconocer texto. Prueba con una foto más nítida y recta.');
+  $('reviewPgnInput').value=text;
+  reviewSetFeedback('Texto reconocido. Revisa y corrige las jugadas en el cuadro de texto y después pulsa «Cargar partida». La escritura manuscrita puede producir errores.');
+  $('reviewPgnInput').scrollIntoView({behavior:'smooth',block:'center'});
+ }catch(error){reviewSetFeedback('No se pudo leer la planilla: '+(error.message||error),true)}
+}
 function loadReviewPGN(source='external',persist=true){
  const pgn=$('reviewPgnInput').value.trim();if(!pgn){reviewSetFeedback('Pega una partida PGN o selecciona un archivo.',true);return}
  try{const parsed=new Chess();const ok=parsed.load_pgn(pgn);if(ok===false)throw new Error('No se ha podido interpretar la notación PGN.');reviewMoves=parsed.history({verbose:true});if(!reviewMoves.length)throw new Error('El PGN no contiene movimientos reconocibles.');reviewGame=new Chess();reviewIndex=0;reviewSource=source;$('reviewWorkspace').hidden=false;renderReviewBoard();renderReviewMoveList();reviewSetFeedback('Partida importada correctamente: '+reviewMoves.length+' medias jugadas.');if(persist)persistReviewGame(pgn,source);$('reviewFindings').innerHTML='<p class="muted">Partida cargada. Pulsa «Analizar con Stockfish» para revisar las decisiones.</p>'}
