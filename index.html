@@ -849,6 +849,7 @@ function loadReviewPGN(source='external',persist=true){
 }
 function loadCurrentGameForReview(){if(!game||!game.history().length){reviewSetFeedback('Todavía no hay movimientos en la partida actual.',true);return}try{const pgn=game.pgn();$('reviewPgnInput').value=pgn;loadReviewPGN('plusmate');reviewSetFeedback('Partida de +MATE preparada para revisión.')}catch(error){reviewSetFeedback('No se pudo preparar la partida: '+error.message,true)}}
 let reviewFolders=[];
+async function reviewEscape(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 async function loadReviewFolders(){
  const folderList=$('reviewFolderList'),select=$('reviewFolderSelect');
  if(!folderList||!select)return;
@@ -857,7 +858,7 @@ async function loadReviewFolders(){
  if(error){folderList.innerHTML='<p class="muted">No se pudieron cargar las carpetas: '+String(error.message||'')+'</p>';return}
  reviewFolders=folders||[];
  const selected=select.value;
- select.innerHTML='<option value="">Sin carpeta</option>'+reviewFolders.map(f=>'<option value="'+f.id+'">'+escapeHtml(f.name)+'</option>').join('');
+ select.innerHTML='<option value="">Sin carpeta</option>'+reviewFolders.map(f=>'<option value="'+f.id+'">'+reviewEscape(f.name)+'</option>').join('');
  if(reviewFolders.some(f=>f.id===selected))select.value=selected;
  folderList.innerHTML=reviewFolders.length?reviewFolders.map(f=>'<div class="move-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;padding:10px"><b>📁 '+escapeHtml(f.name)+'</b><button class="soft" type="button" onclick="renameReviewFolder(\''+f.id+'\')">Renombrar</button></div>').join(''):'<p class="muted">Todavía no hay carpetas. Crea una para cada torneo o ronda.</p>';
 }
@@ -874,7 +875,7 @@ async function renameReviewFolder(id){
  const clean=name.trim();if(!clean){reviewSetFeedback('El nombre no puede estar vacío.',true);return}
  const {error}=await supabaseClient.from('review_folders').update({name:clean,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',currentAuthUser.id);
  if(error){reviewSetFeedback(error.code==='23505'?'Ya existe una carpeta con ese nombre.':'No se pudo renombrar: '+error.message,true);return}
- await loadReviewFolders();await loadReviewFolders();await loadReviewHistory();reviewSetFeedback('Carpeta renombrada.');
+ await loadReviewFolders();await loadReviewHistory();reviewSetFeedback('Carpeta renombrada.');
 }
 async function loadReviewHistory(){
  const list=$('reviewSavedGames');if(!list)return;
@@ -884,7 +885,7 @@ async function loadReviewHistory(){
  if(error){list.innerHTML='<p class="muted">No se pudo cargar el historial: '+String(error.message||'')+'</p>';return}
  if(!rows||!rows.length){list.innerHTML='<p class="muted">Todavía no tienes partidas guardadas. Importa un PGN o reconstruye una partida.</p>';return}
  const folderName=id=>reviewFolders.find(f=>f.id===id)?.name||'Sin carpeta';
- list.innerHTML=rows.map(row=>'<button class="move-item" style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px" onclick="openSavedReview(\''+row.id+'\')"><b>'+(row.event_name?escapeHtml(row.event_name):(row.source==='plusmate'?'Partida de +MATE':'Partida importada'))+'</b><br><small class="muted">📁 '+escapeHtml(folderName(row.folder_id))+' · '+(row.white_name||'Blancas')+' vs '+(row.black_name||'Negras')+' · '+row.moves_count+' medias jugadas · '+new Date(row.created_at).toLocaleDateString('es-ES')+(row.analysis?' · Analizada':'')+'</small></button>').join('');
+ list.innerHTML=rows.map(row=>'<button class="move-item" style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px" onclick="openSavedReview(\''+row.id+'\')"><b>'+(row.event_name?reviewEscape(row.event_name):(row.source==='plusmate'?'Partida de +MATE':'Partida importada'))+'</b><br><small class="muted">📁 '+reviewEscape(folderName(row.folder_id))+' · '+(row.white_name||'Blancas')+' vs '+(row.black_name||'Negras')+' · '+row.moves_count+' medias jugadas · '+new Date(row.created_at).toLocaleDateString('es-ES')+(row.analysis?' · Analizada':'')+'</small></button>').join('');
 }
 async function openSavedReview(id){
  if(!supabaseClient||!currentAuthUser)return;
@@ -1003,7 +1004,7 @@ function openReviewStudyLesson(id){
  taskReturnView='review';startTask('lesson',item);
 }
 
-function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('pageTitle').textContent=({home:'Panel de control',play:'Zona de juego',lessons:'Academia',puzzles:'Desafíos tácticos',profile:'Mi progreso',settings:'Ajustes',community:'Comunidad',review:'Analizar partidas'})[v];if(v==='lessons')renderLessons();if(v==='puzzles')renderPuzzles();if(v==='profile')renderProgress();if(v==='community')loadCommunity();if(v==='review'){renderReviewBoard();loadReviewHistory();renderReviewTrainingPlan()}window.scrollTo({top:0,behavior:'smooth'})}
+function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('pageTitle').textContent=({home:'Panel de control',play:'Zona de juego',lessons:'Academia',puzzles:'Desafíos tácticos',profile:'Mi progreso',settings:'Ajustes',community:'Comunidad',review:'Analizar partidas'})[v];if(v==='lessons')renderLessons();if(v==='puzzles')renderPuzzles();if(v==='profile')renderProgress();if(v==='community')loadCommunity();if(v==='review'){renderReviewBoard();loadReviewFolders().then(loadReviewHistory);renderReviewTrainingPlan()}window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 let taskReturnView='lessons';function returnFromTask(){if(!modeTask)return;const destination=taskReturnView;modeTask=null;taskDone=false;gameMode='ai';selected=null;legalTargets=[];const btn=$('taskReturnBtn');if(btn)btn.hidden=true;showView(destination)}
 function startTask(kind,item){const active=document.querySelector('.view.active')?.id;taskReturnView=(active==='lessons'||active==='puzzles'||active==='review')?active:'puzzles';gameResultRecorded=false;modeTask={kind,item};gameMode='task';human='w';flipped=false;undoUses=0;historyViewIndex=null;clockStarted=false;clockOn=false;clockExpired=false;clearInterval(clockTimer);seconds={w:600,b:600};updateClockDisplay();$('clockBtn').disabled=true;taskDone=false;attempts=0;firstTry=true;game=makeChess(item.fen==='start'?undefined:item.fen);if(item.uci&&item.uci.length>=4){const expectedPiece=game.get(item.uci.slice(0,2));if(expectedPiece&&game.turn()!==expectedPiece.color){const correctedFen=game.fen().split(' ');correctedFen[1]=expectedPiece.color;game=makeChess(correctedFen.join(' '));}}initialFen=game.fen();selected=null;legalTargets=[];lastMove=null;$('taskTitle').textContent=kind==='lesson'?'OBJETIVO DE LECCIÓN':'OBJETIVO DEL DESAFÍO';$('taskText').textContent=item.objective;$('feedback').textContent='Selecciona la pieza y realiza tu movimiento.';$('gameStatus').textContent=kind==='lesson'?'Lección':'Desafío';const returnBtn=$('taskReturnBtn');if(returnBtn){returnBtn.hidden=false;returnBtn.textContent='← Volver a '+(taskReturnView==='lessons'?'la academia':'los desafíos')}showView('play');renderBoard()}
