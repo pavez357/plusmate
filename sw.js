@@ -1,4 +1,4 @@
-const CACHE='plusmate-opening-side-repertoires-v105';
+const CACHE='plusmate-stable-drag-board-v106';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./learning-system.js?v=100','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
