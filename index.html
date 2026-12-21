@@ -911,7 +911,7 @@ function loadReviewPGN(source='external',persist=true){
 function loadCurrentGameForReview(){if(!game||!game.history().length){reviewSetFeedback('Todavía no hay movimientos en la partida actual.',true);return}try{const pgn=game.pgn();$('reviewPgnInput').value=pgn;loadReviewPGN('plusmate');reviewSetFeedback('Partida de +MATE preparada para revisión.')}catch(error){reviewSetFeedback('No se pudo preparar la partida: '+error.message,true)}}
 let reviewFolders=[];
 function reviewEscape(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
-async async function loadReviewFolders(){
+async function loadReviewFolders(){
  const folderList=$('reviewFolderList'),select=$('reviewFolderSelect');
  if(!folderList||!select)return;
  if(!supabaseClient||!currentAuthUser){folderList.innerHTML='<p class="muted">Inicia sesión para crear carpetas.</p>';select.innerHTML='<option value="">Sin carpeta</option>';return}
