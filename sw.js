@@ -1,4 +1,4 @@
-const CACHE='plusmate-review-live-coach-v110';
+const CACHE='plusmate-review-live-coach-v111';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./learning-system.js?v=100','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
