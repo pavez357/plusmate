@@ -160,7 +160,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
    <textarea id="reviewPgnInput" rows="7" placeholder='[Event "Mi partida"]&#10;[White "Jugador"]&#10;[Black "Rival"]&#10;&#10;1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 *' style="width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#0d1022;color:var(--text);font:12px/1.6 monospace;resize:vertical"></textarea>
    <div class="controls"><label class="soft" for="reviewPgnFile" style="cursor:pointer">↑ Elegir archivo PGN</label><input id="reviewPgnFile" type="file" accept=".pgn,text/plain" style="display:none" onchange="readReviewPGNFile(this)"><button class="primary" type="button" onclick="loadReviewPGN()">Cargar partida</button><button class="soft" type="button" onclick="loadCurrentGameForReview()">Revisar partida actual</button></div>
    <p id="reviewFeedback" class="muted" role="status" aria-live="polite">Aún no has cargado ninguna partida.</p>
-  <div style="margin-top:14px"><h3>MIS PARTIDAS GUARDADAS</h3><div id="reviewSavedGames" class="feed"><p class="muted">Inicia sesión para guardar tu historial de partidas.</p></div></div>
+  <div style="margin-top:14px"><h3>ARCHIVO DE PARTIDAS</h3><p class="muted">Organiza tus partidas por torneo, temporada o cualquier criterio. Puedes renombrar las carpetas cuando quieras.</p><div class="controls"><input id="reviewFolderName" type="text" maxlength="80" placeholder="Ej. Open de La Rioja · Ronda 3" aria-label="Nombre de carpeta" style="flex:1;min-width:180px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#0d1022;color:var(--text)"><button class="soft" type="button" onclick="createReviewFolder()">＋ Crear carpeta</button></div><div id="reviewFolderList" class="feed"><p class="muted">Inicia sesión para organizar tus partidas.</p></div><label class="muted" for="reviewFolderSelect" style="display:block;margin:12px 0 5px">Guardar la próxima partida en</label><select id="reviewFolderSelect" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#0d1022;color:var(--text)"><option value="">Sin carpeta</option></select><h3 style="margin-top:18px">MIS PARTIDAS GUARDADAS</h3><div id="reviewSavedGames" class="feed"><p class="muted">Inicia sesión para guardar tu historial de partidas.</p></div></div>
   </div>
   <div id="reviewWorkspace" hidden>
    <div class="dashboard-grid" style="align-items:start">
@@ -834,7 +834,7 @@ async function persistReviewGame(pgn,source){
  reviewRecordId=null;
  if(!supabaseClient||!currentAuthUser)return;
  try{
-  const {data:record,error}=await supabaseClient.from('player_games').insert({user_id:currentAuthUser.id,source,pgn,moves_count:reviewMoves.length}).select('id').single();
+  const folderId=$('reviewFolderSelect')?.value||null;const {data:record,error}=await supabaseClient.from('player_games').insert({user_id:currentAuthUser.id,source,pgn,moves_count:reviewMoves.length,folder_id:folderId}).select('id').single();
   if(error)throw error;
   reviewRecordId=record.id;
   reviewSetFeedback('Partida guardada de forma privada en tu cuenta. '+reviewMoves.length+' medias jugadas listas para revisar.');
@@ -848,14 +848,43 @@ function loadReviewPGN(source='external',persist=true){
  catch(error){reviewGame=null;reviewMoves=[];$('reviewWorkspace').hidden=true;reviewSetFeedback('PGN no válido: '+error.message,true)}
 }
 function loadCurrentGameForReview(){if(!game||!game.history().length){reviewSetFeedback('Todavía no hay movimientos en la partida actual.',true);return}try{const pgn=game.pgn();$('reviewPgnInput').value=pgn;loadReviewPGN('plusmate');reviewSetFeedback('Partida de +MATE preparada para revisión.')}catch(error){reviewSetFeedback('No se pudo preparar la partida: '+error.message,true)}}
+let reviewFolders=[];
+async function loadReviewFolders(){
+ const folderList=$('reviewFolderList'),select=$('reviewFolderSelect');
+ if(!folderList||!select)return;
+ if(!supabaseClient||!currentAuthUser){folderList.innerHTML='<p class="muted">Inicia sesión para crear carpetas.</p>';select.innerHTML='<option value="">Sin carpeta</option>';return}
+ const {data:folders,error}=await supabaseClient.from('review_folders').select('id,name,created_at').eq('user_id',currentAuthUser.id).order('name');
+ if(error){folderList.innerHTML='<p class="muted">No se pudieron cargar las carpetas: '+String(error.message||'')+'</p>';return}
+ reviewFolders=folders||[];
+ const selected=select.value;
+ select.innerHTML='<option value="">Sin carpeta</option>'+reviewFolders.map(f=>'<option value="'+f.id+'">'+escapeHtml(f.name)+'</option>').join('');
+ if(reviewFolders.some(f=>f.id===selected))select.value=selected;
+ folderList.innerHTML=reviewFolders.length?reviewFolders.map(f=>'<div class="move-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;padding:10px"><b>📁 '+escapeHtml(f.name)+'</b><button class="soft" type="button" onclick="renameReviewFolder(\''+f.id+'\')">Renombrar</button></div>').join(''):'<p class="muted">Todavía no hay carpetas. Crea una para cada torneo o ronda.</p>';
+}
+async function createReviewFolder(){
+ if(!supabaseClient||!currentAuthUser){reviewSetFeedback('Inicia sesión para crear carpetas.',true);return}
+ const input=$('reviewFolderName'),name=(input?.value||'').trim();if(!name){reviewSetFeedback('Escribe un nombre para la carpeta.',true);return}
+ const {data,error}=await supabaseClient.from('review_folders').insert({user_id:currentAuthUser.id,name}).select('id').single();
+ if(error){reviewSetFeedback(error.code==='23505'?'Ya existe una carpeta con ese nombre.':'No se pudo crear la carpeta: '+error.message,true);return}
+ input.value='';await loadReviewFolders();if($('reviewFolderSelect'))$('reviewFolderSelect').value=data.id;reviewSetFeedback('Carpeta creada: '+name); 
+}
+async function renameReviewFolder(id){
+ const folder=reviewFolders.find(f=>f.id===id);if(!folder)return;
+ const name=prompt('Nuevo nombre de la carpeta:',folder.name);if(name===null)return;
+ const clean=name.trim();if(!clean){reviewSetFeedback('El nombre no puede estar vacío.',true);return}
+ const {error}=await supabaseClient.from('review_folders').update({name:clean,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',currentAuthUser.id);
+ if(error){reviewSetFeedback(error.code==='23505'?'Ya existe una carpeta con ese nombre.':'No se pudo renombrar: '+error.message,true);return}
+ await loadReviewFolders();await loadReviewFolders();await loadReviewHistory();reviewSetFeedback('Carpeta renombrada.');
+}
 async function loadReviewHistory(){
  const list=$('reviewSavedGames');if(!list)return;
  if(!supabaseClient||!currentAuthUser){list.innerHTML='<p class="muted">Inicia sesión para guardar y consultar tus partidas.</p>';return}
  list.innerHTML='<p class="muted">Cargando historial…</p>';
- const {data:rows,error}=await supabaseClient.from('player_games').select('id,source,moves_count,created_at,event_name,white_name,black_name,analysis').eq('user_id',currentAuthUser.id).order('created_at',{ascending:false}).limit(12);
- if(error){list.innerHTML='<p class="muted">No se pudo cargar el historial: '+String(error.message||'error')+'</p>';return}
- if(!rows||!rows.length){list.innerHTML='<p class="muted">Todavía no tienes partidas guardadas. Importa un PGN o revisa una partida de +MATE.</p>';return}
- list.innerHTML=rows.map(row=>'<button class="move-item" style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px" onclick="openSavedReview(\''+row.id+'\')"><b>'+(row.event_name|| (row.source==='plusmate'?'Partida de +MATE':'Partida importada'))+'</b><br><small class="muted">'+(row.white_name||'Blancas')+' vs '+(row.black_name||'Negras')+' · '+row.moves_count+' medias jugadas · '+new Date(row.created_at).toLocaleDateString('es-ES')+(row.analysis?' · Analizada':'')+'</small></button>').join('');
+ const {data:rows,error}=await supabaseClient.from('player_games').select('id,source,moves_count,created_at,event_name,white_name,black_name,analysis,folder_id').eq('user_id',currentAuthUser.id).order('created_at',{ascending:false}).limit(100);
+ if(error){list.innerHTML='<p class="muted">No se pudo cargar el historial: '+String(error.message||'')+'</p>';return}
+ if(!rows||!rows.length){list.innerHTML='<p class="muted">Todavía no tienes partidas guardadas. Importa un PGN o reconstruye una partida.</p>';return}
+ const folderName=id=>reviewFolders.find(f=>f.id===id)?.name||'Sin carpeta';
+ list.innerHTML=rows.map(row=>'<button class="move-item" style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px" onclick="openSavedReview(\''+row.id+'\')"><b>'+(row.event_name?escapeHtml(row.event_name):(row.source==='plusmate'?'Partida de +MATE':'Partida importada'))+'</b><br><small class="muted">📁 '+escapeHtml(folderName(row.folder_id))+' · '+(row.white_name||'Blancas')+' vs '+(row.black_name||'Negras')+' · '+row.moves_count+' medias jugadas · '+new Date(row.created_at).toLocaleDateString('es-ES')+(row.analysis?' · Analizada':'')+'</small></button>').join('');
 }
 async function openSavedReview(id){
  if(!supabaseClient||!currentAuthUser)return;
