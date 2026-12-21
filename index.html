@@ -80,7 +80,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
 </style>
 </head>
 <body>
-<div class="build-watermark" aria-hidden="true">v0.98</div>
+<div class="build-watermark" aria-hidden="true">v0.99</div>
 <div class="app">
 <aside class="sidebar">
  <div class="brand brand-image" role="button" tabindex="0" aria-label="Volver a Inicio" onclick="showView('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showView('home')}"><img class="brand-logo-image" src="plusmate-web.webp?v=59" alt="Símbolo de caballo y dama"/></div>
@@ -502,13 +502,20 @@ const lessons=[
  {id:'spanish',stage:'APERTURAS CLÁSICAS',icon:'♗',title:'Apertura Española (Ruy López)',desc:'Desarrolla el alfil a b5 y aprende por qué se presiona el caballo de c6.',fen:'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3',uci:'f1b5',objective:'Juegan blancas: desarrolla el alfil de f1 a b5 y presiona el caballo de c6.',why:'¡Bien! Ab5 desarrolla el alfil y aumenta la presión sobre el caballo que sostiene el peón de e5.'},
  {id:'sicilian',stage:'APERTURAS CLÁSICAS',icon:'♟',title:'Defensa Siciliana',desc:'Comprende la idea de ...c5 y la lucha por la casilla d4.',fen:'rnbqkbnr/pp2pppp/3p4/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3',uci:'d2d4',objective:'Juegan blancas: disputa el centro con d2 a d4.',why:'¡Correcto! En la Siciliana, las blancas desafían el peón de c5 y abren el centro.'},
  {id:'french',stage:'APERTURAS CLÁSICAS',icon:'♞',title:'Defensa Francesa',desc:'Reconoce la estructura e6–d5 y cómo se disputa el centro.',fen:'rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3',uci:'b1c3',objective:'Juegan blancas: desarrolla el caballo de b1 a c3 y apoya el centro.',why:'¡Bien! Cc3 desarrolla una pieza y refuerza el control de las casillas centrales.'},
- {id:'caro',stage:'APERTURAS CLÁSICAS',icon:'♘',title:'Defensa Caro-Kann',desc:'Aprende cómo ...c6 sostiene el avance ...d5.',fen:'rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3',uci:'b1c3',objective:'Juegan blancas: desarrolla el caballo a c3 y apoya el centro.',why:'¡Correcto! Cc3 desarrolla una pieza y mantiene la presión sobre el centro negro.'}
+ {id:'caro',stage:'APERTURAS CLÁSICAS',icon:'♘',title:'Defensa Caro-Kann',desc:'Aprende cómo ...c6 sostiene el avance ...d5.',fen:'rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3',uci:'b1c3',objective:'Juegan blancas: desarrolla el caballo a c3 y apoya el centro.',why:'¡Correcto! Cc3 desarrolla una pieza y mantiene la presión sobre el centro negro.'},
+ {id:'mate-patterns',stage:'TÁCTICA Y CÁLCULO',icon:'♛',title:'Busca primero los jaques',desc:'Aprende a detectar jugadas forzantes y comprobar si conducen al mate.',fen:'k7/8/1QK5/8/8/8/8/8 w - - 0 1',uci:'b6b7',objective:'Juegan blancas: encuentra el jaque mate con la dama.',why:'¡Mate! La dama llega a b7 protegida por el rey blanco y el rey negro no tiene escapatoria.'},
+ {id:'materialCount',stage:'TÁCTICA Y CÁLCULO',icon:'⚖',title:'Calcula antes de capturar',desc:'Comprueba si una pieza aparentemente ganada está realmente indefensa.',fen:'k7/3q4/8/8/8/8/8/3R3K w - - 0 1',uci:'d1d7',objective:'Juegan blancas: valora si puedes capturar la dama de d7 con la torre.',why:'Has encontrado una captura de material. Lo importante es calcular también la respuesta del rival.'},
+ {id:'candidateMoves',stage:'TÁCTICA Y CÁLCULO',icon:'♜',title:'Compara tus jugadas candidatas',desc:'Ordena jaques, capturas y amenazas antes de elegir un plan.',fen:'k7/3r4/8/8/8/8/8/3R3K w - - 0 1',uci:'d1d7',objective:'Juegan blancas: compara tus opciones y captura la torre de d7 si has comprobado que es segura.',why:'¡Bien! Has comparado una captura candidata y calculado la respuesta antes de decidir.'}
 ];
 const puzzles=[
  {id:'mate1',icon:'♛',title:'Mate en una',desc:'El rey negro está atrapado. Encuentra el jaque mate.',fen:'7k/8/5KQ1/8/8/8/8/8 w - - 0 1',uci:'g6g7',objective:'Juegan blancas: encuentra el mate en una.',why:'¡Jaque mate! La dama da jaque en g7 protegida por el rey blanco.'},
  {id:'queen',icon:'♛',title:'Gana la dama',desc:'Aprovecha que la dama rival está sin protección y captúrala.',fen:'7k/4q3/8/8/8/8/8/K3R3 w - - 0 1',uci:'e1e7',objective:'Juegan blancas: captura la dama negra con la torre de e1.',why:'¡Muy bien! Has detectado una dama indefensa y la has ganado con la torre.'},
  {id:'bishop-prize',icon:'♗',title:'Gana un alfil',desc:'No dejes escapar una pieza que puedes capturar.',fen:'7k/8/8/8/8/8/4b3/K3R3 w - - 0 1',uci:'e1e2',objective:'Juegan blancas: captura el alfil negro de e2 con tu torre.',why:'¡Correcto! Has visto una pieza indefensa y has ganado material.'},
- {id:'rook-prize',icon:'♖',title:'Captura la torre',desc:'Aprovecha la columna abierta para ganar una torre.',fen:'7k/4r3/8/8/8/8/8/K3R3 w - - 0 1',uci:'e1e7',objective:'Juegan blancas: captura la torre negra de e7.',why:'¡Muy bien! La torre rival estaba indefensa y la has capturado.'}
+ {id:'rook-prize',icon:'♖',title:'Captura la torre',desc:'Aprovecha la columna abierta para ganar una torre.',fen:'7k/4r3/8/8/8/8/8/K3R3 w - - 0 1',uci:'e1e7',objective:'Juegan blancas: captura la torre negra de e7.',why:'¡Muy bien! La torre rival estaba indefensa y la has capturado.'},
+ {id:'mate-corner',icon:'♛',title:'Mate en la esquina',desc:'Busca el jaque forzante y comprueba las casillas de escape.',fen:'k7/8/1QK5/8/8/8/8/8 w - - 0 1',uci:'b6b7',objective:'Juegan blancas: encuentra el mate con la dama en b7.',why:'¡Jaque mate! El rey blanco protege la dama y el rey negro no tiene escapatoria.'},
+ {id:'queen-file',icon:'♕',title:'Gana la dama por la columna',desc:'Calcula si la captura de la dama es segura.',fen:'k7/3q4/8/8/8/8/8/3R3K w - - 0 1',uci:'d1d7',objective:'Juegan blancas: captura la dama de d7 con la torre.',why:'¡Bien! Has detectado la dama expuesta. Recuerda calcular siempre la respuesta rival.'},
+ {id:'bishop-file',icon:'♗',title:'Captura el alfil',desc:'Aprovecha una pieza que está en la misma columna que tu torre.',fen:'k7/8/8/8/8/8/3b4/3R3K w - - 0 1',uci:'d1d2',objective:'Juegan blancas: captura el alfil de d2 con la torre.',why:'¡Correcto! Has visto una captura disponible y has comprobado la seguridad de tu rey.'},
+ {id:'rook-file',icon:'♖',title:'Gana la torre rival',desc:'Encuentra la captura en la columna abierta.',fen:'k7/3r4/8/8/8/8/8/3R3K w - - 0 1',uci:'d1d7',objective:'Juegan blancas: captura la torre negra de d7.',why:'¡Muy bien! Has aprovechado la columna abierta para ganar material.'}
 ];
 const weeklyChallenges=[
  {id:'week1-center',day:'DÍA 1',icon:'♙',title:'Ocupa el centro',desc:'Empieza luchando por las casillas centrales.',fen:'start',uci:'e2e4',objective:'Juegan blancas: avanza el peón de rey dos casillas, de e2 a e4.',why:'¡Bien! El peón ocupa el centro y abre diagonales para el alfil y la dama.'},
@@ -1104,7 +1111,7 @@ function initXMate(){try{if(typeof Chess==='undefined')throw new Error('El motor
 initSupabaseAuth();
 if(typeof Chess!=='undefined'){initXMate();showView('home')}else{$('feedback').textContent='No se ha podido cargar el motor local de ajedrez. Recarga la página.'}
 </script>
-<script src="./learning-system.js?v=96"></script>
+<script src="./learning-system.js?v=99"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
