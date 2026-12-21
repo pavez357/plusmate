@@ -855,7 +855,7 @@ async function reviewOcrEngine(){
  })().catch(error=>{reviewOcrPromise=null;throw error});
  return reviewOcrPromise;
 }
-async async function openReviewCamera(){
+async function openReviewCamera(){
  const modal=$('reviewCameraModal'),video=$('reviewCameraVideo'),feedback=$('reviewCameraFeedback');
  if(!navigator.mediaDevices?.getUserMedia){reviewSetFeedback('Este navegador no permite abrir la cámara directamente. Usa «Subir foto».',true);return}
  try{
@@ -886,10 +886,10 @@ async function captureReviewSheet(){
  if(!blob){$('reviewCameraFeedback').textContent='No se pudo capturar la imagen.';return}
  closeReviewCamera();await readReviewSheetImage(blob);
 }
-async async function processReviewSheetFile(input){
+async function processReviewSheetFile(input){
  const file=input.files?.[0];if(file)await readReviewSheetImage(file);input.value='';
 }
-async async function readReviewSheetImage(file){
+async function readReviewSheetImage(file){
  if(!file.type.startsWith('image/')){reviewSetFeedback('Selecciona una fotografía JPG, PNG o WebP.',true);return}
  if(file.size>15*1024*1024){reviewSetFeedback('La imagen no puede superar los 15 MB.',true);return}
  reviewSetFeedback('Leyendo la planilla… El reconocimiento puede tardar un poco.');
