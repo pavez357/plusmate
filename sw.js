@@ -1,4 +1,4 @@
-const CACHE='plusmate-v115-auth-required-google-premove';
+const CACHE='plusmate-v115-login-recovery-fix';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./learning-system.js?v=100','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
