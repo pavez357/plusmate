@@ -1,4 +1,4 @@
-const CACHE='plusmate-review-sheet-parser-v114';
+const CACHE='plusmate-review-gallery-fix';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./learning-system.js?v=100','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
