@@ -1,4 +1,4 @@
-const CACHE='plusmate-rioja-board-continuation-v115';
+const CACHE='plusmate-v115-auth-required-google-premove';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./learning-system.js?v=100','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
