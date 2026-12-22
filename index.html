@@ -949,13 +949,21 @@ function rebuildReviewFromSheetRows(){
    const variants=[token,token.replace(/^([CTADR])/,c=>({C:'N',T:'R',A:'B',D:'Q',R:'K'}[c])),token.replace(/0/g,'O')];
    let move=null;
    for(const candidate of variants){try{move=gameFromSheet.move(candidate,{sloppy:true});if(move)break}catch(_){}}
-   if(!move){problem='No he podido validar la jugada de '+side+' en el movimiento '+row.move+': «'+text+'». Corrígela y vuelve a intentarlo.';break}
+   if(!move){
+    const partial=gameFromSheet.history({verbose:true});
+    reviewMoves=partial;reviewGame=new Chess();reviewIndex=partial.length;reviewSource='scoresheet';reviewSelected=null;reviewLegal=[];
+    $('reviewWorkspace').hidden=false;renderReviewMoveList();renderReviewBoard();
+    $('reviewSheetEditor').hidden=true;
+    $('reviewPgnInput').value=gameFromSheet.pgn();
+    $('reviewMoveFeedback').textContent='La jugada '+row.move+' de '+side+' no se ha podido leer. Coloca esa jugada en el tablero: selecciona la pieza y su destino. La partida se registrará al moverla.';
+    reviewSetFeedback('He reconstruido '+partial.length+' medias jugadas. Falta la jugada '+row.move+' de '+side+'. Complétala directamente en el tablero para continuar.',true);
+    return;
+   }
    accepted++;
   }
   if(problem)break;
  }
  if(!accepted){reviewSetFeedback(problem||'No hay jugadas reconocidas. Corrige las casillas antes de reconstruir.',true);return}
- if(problem){reviewSetFeedback(problem+' La partida todavía no se ha cargado.',true);return}
  const pgn=gameFromSheet.pgn();$('reviewPgnInput').value=pgn;
  loadReviewPGN('scoresheet');
  $('reviewSheetEditor').hidden=true;
