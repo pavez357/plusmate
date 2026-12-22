@@ -1,4 +1,4 @@
-const CACHE='plusmate-v115-premove-visible';
+const CACHE='plusmate-v115-time-controls';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./learning-system.js?v=100','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
