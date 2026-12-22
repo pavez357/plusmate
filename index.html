@@ -94,7 +94,7 @@ select{background:#1b1e38;color:white;border:1px solid #393e62;border-radius:9px
 </head>
 <body>
 <div class="build-watermark" aria-hidden="true">v1.01</div>
-<section id="authGate" class="auth-gate" aria-labelledby="authGateTitle"><div class="auth-gate-card"><img src="plusmate-web.webp?v=59" alt="+MATE" class="auth-gate-logo"><div class="eyebrow">TU ARENA DE AJEDREZ</div><h1 id="authGateTitle">Bienvenido a +MATE</h1><p>Para jugar, aprender, revisar partidas y participar en la comunidad necesitas una cuenta.</p><label for="gateAuthEmail">Correo electrónico</label><input id="gateAuthEmail" type="email" autocomplete="email" placeholder="tu correo electrónico"><label for="gateAuthPassword">Contraseña</label><input id="gateAuthPassword" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres"><div class="auth-gate-actions"><button class="primary" id="gateSignUpBtn" type="button" onclick="signUpWithEmail()">Crear cuenta</button><button class="soft" id="gateSignInBtn" type="button" onclick="signInWithEmail()">Iniciar sesión</button></div><div class="auth-gate-divider"><span>O TAMBIÉN</span></div><button class="google-auth-btn" id="gateGoogleBtn" type="button" onclick="signInWithGoogle()"><span class="google-g">G</span> Continuar con Google</button><p id="gateAuthFeedback" role="status" aria-live="polite"></p><small>Sin una cuenta no se puede acceder a ninguna función de +MATE.</small></div></section><div class="app">
+<section id="authGate" class="auth-gate" aria-labelledby="authGateTitle"><div class="auth-gate-card"><img src="plusmate-web.webp?v=59" alt="+MATE" class="auth-gate-logo"><div class="eyebrow">TU ARENA DE AJEDREZ</div><h1 id="authGateTitle">Bienvenido a +MATE</h1><p>Para jugar, aprender, revisar partidas y participar en la comunidad necesitas una cuenta.</p><label for="gateAuthEmail">Correo electrónico</label><input id="gateAuthEmail" type="email" autocomplete="email" placeholder="tu correo electrónico"><label for="gateAuthPassword">Contraseña</label><div class="password-wrap"><input id="gateAuthPassword" type="password" autocomplete="current-password" placeholder="Tu contraseña"><button class="password-toggle" type="button" id="gateTogglePasswordBtn" onclick="toggleGatePasswordVisibility()" aria-label="Mostrar contraseña" title="Mostrar contraseña">◉</button></div><div class="auth-gate-actions"><button class="primary" id="gateSignUpBtn" type="button" onclick="signUpWithEmail()">Crear cuenta</button><button class="soft" id="gateSignInBtn" type="button" onclick="signInWithEmail()">Iniciar sesión</button></div><div class="auth-gate-divider"><span>O TAMBIÉN</span></div><button class="google-auth-btn" id="gateGoogleBtn" type="button" onclick="signInWithGoogle()"><span class="google-g">G</span> Continuar con Google</button><button class="soft" type="button" id="forgotPasswordBtn" onclick="sendPasswordRecovery()" style="width:100%;margin-top:12px">He olvidado mi contraseña</button><section id="gateRecoveryPanel" hidden style="margin-top:14px;padding:14px;border:1px solid #55417d;border-radius:12px;background:#171a32"><label for="gateNewPassword">Nueva contraseña</label><div class="password-wrap"><input id="gateNewPassword" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"><button class="password-toggle" type="button" id="gateToggleNewPasswordBtn" onclick="toggleGateNewPasswordVisibility()" aria-label="Mostrar nueva contraseña" title="Mostrar nueva contraseña">◉</button></div><button class="primary" type="button" onclick="saveRecoveredPassword()" style="width:100%;margin-top:12px">Guardar nueva contraseña</button></section><p id="gateAuthFeedback" role="status" aria-live="polite"></p><small>Sin una cuenta no se puede acceder a ninguna función de +MATE.</small></div></section><div class="app">
 <aside class="sidebar">
  <div class="brand brand-image" role="button" tabindex="0" aria-label="Volver a Inicio" onclick="showView('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showView('home')}"><img class="brand-logo-image" src="plusmate-web.webp?v=59" alt="Símbolo de caballo y dama"/></div>
  <div style="width:100%"><div class="nav-label">MENÚ PRINCIPAL</div><nav class="nav">
@@ -404,6 +404,8 @@ function togglePasswordVisibility(){
  button.setAttribute('aria-label',showing?'Ocultar contraseña':'Mostrar contraseña');
  button.title=showing?'Ocultar contraseña':'Mostrar contraseña';
 }
+function toggleGatePasswordVisibility(){const input=$('gateAuthPassword'),button=$('gateTogglePasswordBtn');if(!input||!button)return;const showing=input.type==='password';input.type=showing?'text':'password';button.textContent=showing?'◎':'◉';button.setAttribute('aria-label',showing?'Ocultar contraseña':'Mostrar contraseña');button.title=showing?'Ocultar contraseña':'Mostrar contraseña'}
+function toggleGateNewPasswordVisibility(){const input=$('gateNewPassword'),button=$('gateToggleNewPasswordBtn');if(!input||!button)return;const showing=input.type==='password';input.type=showing?'text':'password';button.textContent=showing?'◎':'◉';button.setAttribute('aria-label',showing?'Ocultar contraseña':'Mostrar contraseña');button.title=showing?'Ocultar contraseña':'Mostrar contraseña'}
 function setAuthMessage(message,isError=false){
  const el=$('authFeedback'),gateEl=$('gateAuthFeedback');if(el){el.textContent=message;el.style.color=isError?'#ff8b9b':'#8cecff'}if(gateEl){gateEl.textContent=message;gateEl.style.color=isError?'#ff8b9b':'#8cecff'}
 }
@@ -441,7 +443,7 @@ async function signUpWithEmail(){
 }
 async function signInWithEmail(){
  if(!supabaseClient){setAuthMessage('No se ha podido conectar con el servicio de cuentas. Recarga la página.',true);return}
- const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ const email=($('gateAuthEmail')?.value||$('authEmail')?.value||'').trim(),password=$('gateAuthPassword')?.value||$('authPassword')?.value||'';
  if(!email||!password){setAuthMessage('Escribe tu correo y contraseña.',true);return}
  const signinButtons=[$('signInBtn'),$('gateSignInBtn')].filter(Boolean);signinButtons.forEach(b=>b.disabled=true);setAuthMessage('Iniciando sesión…');
  try{
@@ -451,6 +453,16 @@ async function signInWithEmail(){
  }catch(error){setAuthMessage(error.message||'No se ha podido iniciar sesión.',true)}
  finally{[$('signInBtn'),$('gateSignInBtn')].filter(Boolean).forEach(b=>b.disabled=false)}
 }
+async function sendPasswordRecovery(){
+ if(!supabaseClient){setAuthMessage('No se ha podido conectar con el servicio de cuentas.',true);return}
+ const email=($('gateAuthEmail')?.value||$('authEmail')?.value||'').trim();
+ if(!email){setAuthMessage('Escribe primero tu correo electrónico para enviarte el enlace de recuperación.',true);$('gateAuthEmail')?.focus();return}
+ const button=$('forgotPasswordBtn');if(button)button.disabled=true;
+ try{const redirectTo=window.location.origin+window.location.pathname;const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;setAuthMessage('Te hemos enviado un correo para restablecer la contraseña. Revisa también la carpeta de spam.')}
+ catch(error){setAuthMessage(error.message||'No se ha podido enviar el correo de recuperación.',true)}finally{if(button)button.disabled=false}
+}
+function showPasswordRecovery(){const panel=$('gateRecoveryPanel'),actions=$('gateSignInBtn')?.parentElement,google=$('gateGoogleBtn'),forgot=$('forgotPasswordBtn'),signup=$('gateSignUpBtn');if(panel)panel.hidden=false;if(actions)actions.hidden=true;if(google)google.hidden=true;if(forgot)forgot.hidden=true;if(signup)signup.hidden=true;const gate=$('authGate');if(gate)gate.hidden=false;const app=document.querySelector('.app');if(app)app.style.display='none';setAuthMessage('Introduce una contraseña nueva para recuperar tu cuenta.')}
+async function saveRecoveredPassword(){if(!supabaseClient)return;const password=$('gateNewPassword')?.value||'';if(password.length<8){setAuthMessage('La contraseña debe tener al menos 8 caracteres.',true);return}try{const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;setAuthMessage('Contraseña actualizada. Ya puedes entrar en +MATE.');const {data}=await supabaseClient.auth.getUser();renderAuthState(data.user)}catch(error){setAuthMessage(error.message||'No se pudo actualizar la contraseña.',true)}}
 async function signInWithGoogle(){if(!supabaseClient){setAuthMessage('No se ha podido conectar con el servicio de cuentas. Recarga la página.',true);return}const buttons=[$('gateGoogleBtn'),$('settingsGoogleBtn')].filter(Boolean);buttons.forEach(b=>b.disabled=true);setAuthMessage('Conectando con Google…');try{const redirectTo=window.location.origin+window.location.pathname;const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo}});if(error)throw error}catch(error){setAuthMessage(error.message||'No se ha podido iniciar sesión con Google.',true);buttons.forEach(b=>b.disabled=false)}}
 async function deleteAccount(){
  if(!supabaseClient){setAuthMessage('No hay conexión con el servicio de cuentas.',true);return}
@@ -495,7 +507,7 @@ async function initSupabaseAuth(){
   const {data:{session}}=await supabaseClient.auth.getSession();
   renderAuthState(session?.user||null);
   renderAvatarGallery();renderProfileAvatar();
-  supabaseClient.auth.onAuthStateChange((_event,nextSession)=>renderAuthState(nextSession?.user||null));
+  supabaseClient.auth.onAuthStateChange((event,nextSession)=>{if(event==='PASSWORD_RECOVERY'){renderAuthState(null);showPasswordRecovery();return}renderAuthState(nextSession?.user||null)});
  }catch(error){renderAuthState(null);setAuthMessage(error.message||'Error de conexión con Supabase.',true)}
 }
 
