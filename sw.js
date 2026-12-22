@@ -1,4 +1,4 @@
-const CACHE='plusmate-review-gallery-fix';
+const CACHE='plusmate-rioja-scoresheet-cells-v115';
 const FILES=['./','./index.html','./manifest.webmanifest','./chess.js','./stockfish-worker.js','./learning-system.js?v=100','./plusmate-web.webp'];
 
 self.addEventListener('install',event=>{
